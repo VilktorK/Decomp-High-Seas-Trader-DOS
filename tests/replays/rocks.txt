@@ -1,0 +1,109 @@
+# Rocks and a sandbar (see rocks.md). Course 1: a rock cell (21) at (509, 141), sailed from (509, 134) straight south.
+# Course 2: a sandbar cell (22) at (508, 140), sailed from (509, 134). The drift after each stop runs over open sea
+# (MAP.DAT), so no shallows (250) or coast (254) event overwrites the box. The zone counter stands at 20 before each zone cell.
+# A roll that hits sets the box for 15 sea frames (about 0.3 s of this clock), and the drift re-rolls it once; the shots are
+# taken in those windows after each FIRST MATE (about 100 to 600 ms, and 1000 to 1250 ms).
+# Hostile ships are kept away by g_activeShipCount (0x97398, set to 3 in port and at sea).
++15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # open the port menu
++6000 shot menu
+
+# --- Close the menu and hire a helmsman (Leave Port asks for one) ---
++3000 click 110 101     # Return to Port: close the menu
++4000 click 200 175     # Enter Charthouse
++6000 click 39 183      # HIRE: the helmsman list
++6000 click 17 33       # the candidate's checkbox
++4000 click 127 104     # YES: Hire Helmsman?
++6000 shot hired
++3000 click 303 183     # DONE: back to the port
++100 set 0x97398 char 3 # no hostile ship spawns while the counter says three ships are active
+
+# --- Leave the port for the sea ---
++3000 click 160 100     # open the port menu again
++6000 click 110 63      # Leave Port: the ship goes to sea
++200 set 0x97398 char 3
++3000 shot sea_start
+
+# --- Course 1: the rock cell (21) at (509, 141), 7 cells south of the ship. COURSE centres the chart on the ship: waypoint pixel (98, 90) ---
++1000 click 210 194     # CABIN
++4000 shot cabin
++1000 click 25 180      # the charts: BrowseCharts
++5000 shot charts
+# The ship is set on the open sea at cell (509, 134). No voyage frame runs in the cabin or the charts.
++1000 set 0x97366 int 32608          # g_playerX: cell 509, centre (1/64 cell)
++100 set 0x9736E int 8347648         # g_playerFineX = g_playerX << 8
++100 set 0x9736A int 8608            # g_playerY: cell 134, centre
++100 set 0x97372 int 2203648         # g_playerFineY = g_playerY << 8
++100 set 0xb8b1a char -100           # g_player.helmsmanSkill: the rock and the sandbar rolls always hit
++100 set 0x9742f short 20            # g_seaEventCountUnk stands at 20: the next zone cell rolls
++100 set *g_seaMapRows[509]+141 char 21   # cell (509, 141): the rock
++100 click 242 184    # COURSE: PlotCourse centres the chart on the ship
++4000 shot course
++1000 click 98 90      # waypoint: cell (509, 141)
++2000 shot waypoints
++1000 click 258 104    # FIRST MATE: SailRoute runs to the rock
++100 shot rock_box_100
++50 shot rock_box_150
++50 shot rock_box_200
++50 shot rock_box_250
++50 shot rock_box_300
++50 shot rock_box_350
++50 shot rock_box_400
++50 shot rock_box_450
++50 shot rock_box_500
++50 shot rock_box_550
++50 shot rock_box_600
++400 shot rock_box_1000
++50 shot rock_box_1050
++50 shot rock_box_1100
++50 shot rock_box_1150
++50 shot rock_box_1200
++50 shot rock_box_1250
++5250 click 300 184    # DONE of the charts: back to the cabin
++2000 shot cabin_again
++2000 click 20 30     # leave the cabin: the sea view comes back
+
+# --- Course 2: the sandbar cell (22) at (508, 140). The ship is set on the same open-sea cell; COURSE centres the chart: waypoint pixel (97, 89) ---
++2500 click 210 194     # CABIN
++4000 shot cabin_2
++1000 click 25 180      # the charts: BrowseCharts
++5000 shot charts_2
++1000 set 0x97366 int 32608          # g_playerX: cell 509, centre
++100 set 0x9736E int 8347648         # g_playerFineX = g_playerX << 8
++100 set 0x9736A int 8608            # g_playerY: cell 134, centre
++100 set 0x97372 int 2203648         # g_playerFineY = g_playerY << 8
++100 set 0x9742f short 20            # the counter stands at 20 before the sandbar cell
++100 set *g_seaMapRows[508]+140 char 22   # cell (508, 140): the sandbar
++100 click 242 184    # COURSE: the chart centres on the ship again
++4000 shot course_2
++1000 click 97 89      # waypoint: cell (508, 140)
++2000 shot waypoints_2
++1000 click 258 104    # FIRST MATE: SailRoute runs to the sandbar
++100 shot sandbar_box_100
++50 shot sandbar_box_150
++50 shot sandbar_box_200
++50 shot sandbar_box_250
++50 shot sandbar_box_300
++50 shot sandbar_box_350
++50 shot sandbar_box_400
++50 shot sandbar_box_450
++50 shot sandbar_box_500
++50 shot sandbar_box_550
++50 shot sandbar_box_600
++400 shot sandbar_box_1000
++50 shot sandbar_box_1050
++50 shot sandbar_box_1100
++50 shot sandbar_box_1150
++50 shot sandbar_box_1200
++50 shot sandbar_box_1250
++150 end

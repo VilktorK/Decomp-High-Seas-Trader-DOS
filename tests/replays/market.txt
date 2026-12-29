@@ -1,0 +1,86 @@
+# The market of Liverpool: enter it from the port, buy goods, accept them, sell some, try to buy more than the
+# port's stock and then more than the gold allows, cancel, and leave twice (NO, then YES).
+# The lines up to the menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # the checkbox of Return to Port (not the text): back to the port, the hover label reads Enter Bank
++3000 shot back
+# The market. Goods rows: Coffee at y 19, then every 10 pixels (Tea 49, Sugar 39, Wool 79, Silk 119, Ivory 99, Opium 149).
+# The sell arrow is x 207, the buy arrow x 217. A goods row repeats its action while the button is held, so each unit
+# is a tap of 50 ms ("tap" = move, down, up), not a click (a click holds 200 ms and buys twice).
+# UNIT (x 132, y 171) cycles 1, 5, 10, 50. ACCEPT (222, 184) commits, CANCEL (258, 184) undoes the pending changes,
+# LEAVE (293, 184) leaves, and asks first when there are changes: YES (136, 38) leaves, NO (184, 38) stays.
++1500 click 50 140      # Enter Market (the hover label of this building reads Enter Market)
++6000 shot market       # 15 goods, gold 5000, 24 of 300 tons used, nothing aboard
++1500 move 217 19       # tap: buy 1 Coffee (UNIT is 1)
++100 down
++50 up
++1500 move 217 39       # tap: buy 1 Sugar
++100 down
++50 up
++1500 shot bought1      # gold 4850; Coffee and Sugar pending, one of each aboard
++1500 click 132 171     # UNIT 1 -> 5
++1500 move 217 79       # tap: buy 5 Wool (price 60)
++100 down
++50 up
++1500 move 217 119      # tap: buy 5 Silk (price 70)
++100 down
++50 up
++1500 shot bought5      # gold 4200; 5 Wool and 5 Silk pending
++1500 click 222 184     # ACCEPT: commit the buys
++3000 shot accepted1
++1500 move 207 79      # tap: sell 5 Wool (UNIT 5), all aboard
++100 down
++50 up
++1500 shot sold_wool
++1500 move 207 19      # tap: UNIT 5, but only 1 Coffee is aboard: the sale stops after one
++100 down
++50 up
++1500 shot sold_coffee
++1500 click 222 184     # ACCEPT the sales
++3000 shot accepted2
++1500 click 132 171     # UNIT 5 -> 10
++1500 click 132 171     # UNIT 10 -> 50
++1500 move 217 99       # tap: buy 50 Ivory, the port has 51 of them
++100 down
++50 up
++1500 shot ivory50
++1500 move 217 99       # tap: buy 50 more Ivory: one is left, then the port's stock is empty
++100 down
++50 up
++1500 shot ivory_stock
++1500 move 217 149      # tap: buy 50 Opium (240 each): the gold runs out after a few
++100 down
++50 up
++1500 shot opium_gold
++1500 click 293 184     # LEAVE with changes: the question is asked
++3000 shot leave_prompt
++1500 click 184 38      # NO: stay in the market, the changes stay pending
++3000 shot stays
++1500 click 258 184     # CANCEL: undo the pending buys
++3000 shot cancelled
++1500 click 132 171     # UNIT 50 -> 1
++1500 move 217 49       # tap: buy 1 Tea (pending again)
++100 down
++50 up
++1500 shot tea
++1500 click 293 184     # LEAVE with changes again
++3000 shot leave_prompt2
++1500 click 136 38      # YES: leave without finishing; the pending Tea is dropped
++6000 shot left         # back in the port of Liverpool
++1500 click 50 140      # Enter Market again: the transaction starts clean, gold 4533, no Tea aboard
++6000 shot market_again
++1500 click 293 184    # LEAVE with no changes: no question, back to the port
++6000 shot left_again
++100 end

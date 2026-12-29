@@ -1,0 +1,68 @@
+# The captain's cabin's Repair ship and Rations screens, from the port menu (Go to Cabin). The lines up to the cabin are
+# those of tests/replays/start.txt (intro, a new English captain, the first port) and cabin.txt (the menu, Go to Cabin).
+#
+# Repair: g_player.planks (0xB8B3C) is set to 5 and g_player.sailcloth (0xB8B40) to 0 (the new game has 20), and item 1 (the upper hull)
+# to 20 percent damage at g_player.upperHullDamage[0] (0xB8A64; the repair screen copies that array into its working copy at
+# entry, so a set on the working copy 0x9B92C does nothing). The click at x 236 to 264, y 102 to 112 runs
+# RepairShipIfSupplies, which runs RunRepairScreen while the planks are nonzero. Item 1 is picked by its colour in
+# rep_key1.lbm (x 239, y 6). '>' raises the repair percent (one plank a percent, at most the planks), REPAIR spends the
+# planks and applies the percent, and the no-selection CANCEL (x 84 to 119, y 178 to 194; x 39 to 83 is the cabin's chart
+# hotspot) returns to the cabin.
+#
+# Rations: g_player.water (0xB8B5C) is set to 50 servings after the repair, which makes one month at Adequate, so the month
+# count is singular. Click 250 125 runs RunRationsScreen. Its rows repeat on every pass while a button is held, so the
+# plus and minus taps are move, down and up 50 ms apart. DONE (x 137 to 183, y 154 to 168) returns to the cabin.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 82       # Go to Cabin (menu box x 103 to 117, y 75 to 89)
++6000 shot cabin
+
+# --- Repair ship: the cabin's Repair ship hotspot (x 236 to 264, y 102 to 112) ---
++100 set 0xB8B3C int 5       # g_player.planks
++100 set 0xB8B40 int 0       # g_player.sailcloth: the planks route of RepairShipIfSupplies
++100 set 0xB8A64 int 20      # g_player.upperHullDamage[0]: item 1 (upper hull) at 20 percent
++1500 click 250 107          # Repair ship
++6000 shot repair            # Planks 5, Sailcloth 0, "Select a component to repair."
++1500 click 239 6            # item 1, the upper hull (colour 1 of rep_key1)
++3000 shot repair_section    # Upper hull, Damage 20%
++1500 click 130 138        # '>' (x 122 to 138, y 130 to 146): the held press gives Repairs 4%
++1500 shot repair_more       # Repairs 4%
++1500 click 56 182          # REPAIR (x 33 to 79, y 175 to 189): planks 5 to 1, item 1 damage 20 to 16
++4000 shot repair_done
++1500 click 100 186         # CANCEL with nothing selected: back to the cabin
++5000 shot cabin_repair
+
+# --- Rations: the water stock is 50 servings, so one month at Adequate ---
++100 set 0xB8B5C int 50     # g_player.water
++1500 click 250 125         # Rations (x 230 to 272, y 117 to 132)
++6000 shot rations          # Water 50 servings, 1 Month; Meat, Rum and Fruit 200, 4 Months
++1500 move 82 38            # water plus (x 75 to 89, y 31 to 45): one tap, clamped to Meager by the 50 servings
++100 down
++50 up
++1500 shot rations_plus
++1500 move 66 38            # water minus (x 59 to 73, y 31 to 45): one tap
++100 down
++50 up
++1500 shot rations_minus
++1500 move 201 95           # fruit minus (x 194 to 208, y 88 to 102): one tap
++100 down
++50 up
++1500 shot rations_fruit
++1500 move 217 38           # meat plus (x 210 to 224, y 31 to 45): one tap
++100 down
++50 up
++1500 shot rations_meat
++1500 click 160 161         # DONE (x 137 to 183, y 154 to 168): back to the cabin
++4000 shot rations_done
++100 end

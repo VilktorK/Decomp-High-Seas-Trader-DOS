@@ -1,0 +1,76 @@
+# The charts: the chart house of Liverpool (decline one purchase, buy two charts), the cabin of the port and its world
+# map, then the sea: the cabin at sea, Browse charts with the WORLD map (a left click sets the view), and DONE.
+# The lines up to the port menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 108 101      # Return to Port (the checkbox column)
++3000 shot back
+# The charthouse. Its buttons: PREV (x 193 to 223), NEXT (225 to 255), BUY (257 to 287), HIRE (24 to 54),
+# DONE (289 to 319), all at y 177 to 191. BUY asks "Are you sure?": YES (236, 134), NO (270, 134).
++1500 click 200 175     # Charthouse (the hover label reads Charthouse)
++6000 shot charthouse   # 7 charts offered, Chart 1/7 Western Europe selected, COST 190, Funds 5000
++1500 click 272 184     # BUY chart 1: the question is asked
++3000 shot buy_prompt
++1500 click 270 134     # NO: nothing is bought
++3000 shot declined
++1500 click 272 184     # BUY chart 1 again
++3000 shot buy_prompt2
++1500 click 236 134     # YES: Western Europe is bought
++3000 shot bought1      # Funds 4810, the list is down to 6 charts
++1500 click 240 184     # NEXT: wraps to Chart 1/6, Far East
++3000 shot next1
++1500 click 272 184     # BUY Far East
++3000 shot buy_prompt3
++1500 click 236 134     # YES
++3000 shot bought2      # Funds 4620, 5 charts left
++1500 click 304 184     # DONE: back to the port
++6000 shot left_charthouse
+# The cabin of the port: Go to Cabin is the menu line at y 75 to 90. In port, the bottom-left picture of the cabin is
+# the world map (its owned charts are outlined with their age).
++1500 click 160 100     # the port menu
++6000 shot menu2
++1500 click 110 82      # Go to Cabin
++6000 shot cabin
++1500 click 40 180      # the bottom-left picture: the world map
++6000 shot worldmap
++1500 click 160 100 right  # right click: back to the cabin
++4000 shot cabin_back
++1500 click 20 100      # Exit Cabin
++6000 shot left_cabin
+# Leave Port (the menu line at y 56 to 71). A helmsman is not hired, so the question is asked: YES leaves.
++1500 click 160 100     # the port menu
++6000 shot menu3
++1500 click 110 63      # Leave Port
++3000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++1000 shot sea          # the sea
+# The cabin at sea (the cabin button in the panel, x 195 to 225, y 190 to 198), clicked 1.5 s after leaving: the
+# cabin does not open in combat, and the sailing scene sees a hostile ship open its gunports after about 7 seconds.
++500 click 210 194
++3000 shot sea_cabin
++1500 click 40 180      # the bottom-left picture at sea: Browse charts
++5000 shot browse
++1500 click 277 184     # LIST: the revealed ports, sorted by name (the purchased charts reveal them)
++4000 shot port_list
++1500 click 158 172     # CANCEL of the list: back to the chart
++4000 shot browse_list
++1500 click 215 184     # WORLD: the world map, a left click sets the view
++4000 shot sea_world
++1500 click 150 100
++4000 shot browse_moved
++1500 click 302 184     # DONE: back to the cabin
++4000 shot cabin_sea
++1500 click 20 100      # Exit Cabin
++4000 shot sea_after
++100 end

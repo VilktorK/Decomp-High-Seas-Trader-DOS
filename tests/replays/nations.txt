@@ -1,0 +1,124 @@
+# New game with each nation the new-game screen offers (the five flags of StartNewGame, p32FA2), one after another:
+# Dutch, French, Spanish, English, Portuguese. Between two nations the game goes back to the title menu: in the
+# port, the menu's Go to Cabin (110 82), the cabin's Game Options (185 70), Restart Game (192 85) and YES (136 38).
+# The captain and the ship have the same names for every nation. The flags are at (137 85) Dutch, (137 102) French,
+# (137 119) Spanish, (238 85) English and (238 102) Portuguese; the mouse only has to be over a flag.
+# The port's name shows in the status line only while the mouse is over a building, so each port is shot with the
+# mouse over the Market (50 140), the hover label reads Enter Market.
+15000 key space
+# --- Dutch (Holland): home port Amsterdam ---
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot dutch_name   # the nationality screen with its five flags
++100 click 137 85       # Dutch
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot dutch_port
++100 key space
++6000 shot dutch_moved
++100 move 50 140        # the Market: the status line names the port
++1500 shot dutch_hover
++100 click 160 100      # the port menu
++6000 shot dutch_menu
++100 click 110 82       # Go to Cabin
++6000 shot dutch_cabin
++100 click 185 70       # Game Options
++4000 shot dutch_options
++100 click 192 85       # Restart Game
++3000 shot dutch_restart # "Are you sure?"
++100 click 136 38       # YES: back to the title menu
++6000 shot dutch_title
+# --- French: home port Bordeaux ---
++100 click 222 83       # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot french_name
++100 click 137 102      # French
++3000 type Hind
++1000 key enter
++6000 shot french_port
++100 key space
++6000 shot french_moved
++100 move 50 140
++1500 shot french_hover
++100 click 160 100
++6000 shot french_menu
++100 click 110 82
++6000 shot french_cabin
++100 click 185 70
++4000 shot french_options
++100 click 192 85
++3000 shot french_restart
++100 click 136 38
++6000 shot french_title
+# --- Spanish: home port Bilbao ---
++100 click 222 83
++4000 type Drake
++1000 key enter
++3000 shot spanish_name
++100 click 137 119      # Spanish
++3000 type Hind
++1000 key enter
++6000 shot spanish_port
++100 key space
++6000 shot spanish_moved
++100 move 50 140
++1500 shot spanish_hover
++100 click 160 100
++6000 shot spanish_menu
++100 click 110 82
++6000 shot spanish_cabin
++100 click 185 70
++4000 shot spanish_options
++100 click 192 85
++3000 shot spanish_restart
++100 click 136 38
++6000 shot spanish_title
+# --- English: home port Liverpool ---
++100 click 222 83
++4000 type Drake
++1000 key enter
++3000 shot english_name
++100 click 238 85       # English
++3000 type Hind
++1000 key enter
++6000 shot english_port
++100 key space
++6000 shot english_moved
++100 move 50 140
++1500 shot english_hover
++100 click 160 100
++6000 shot english_menu
++100 click 110 82
++6000 shot english_cabin
++100 click 185 70
++4000 shot english_options
++100 click 192 85
++3000 shot english_restart
++100 click 136 38
++6000 shot english_title
+# --- Portuguese: home port Lisbon ---
++100 click 222 83
++4000 type Drake
++1000 key enter
++3000 shot portuguese_name
++100 click 238 102      # Portuguese
++3000 type Hind
++1000 key enter
++6000 shot portuguese_port
++100 key space
++6000 shot portuguese_moved
++100 move 50 140
++1500 shot portuguese_hover
++100 click 160 100
++6000 shot portuguese_menu
++100 click 110 82
++6000 shot portuguese_cabin
++100 click 185 70
++4000 shot portuguese_options
++100 click 192 85
++3000 shot portuguese_restart
++100 click 136 38
++6000 shot portuguese_title
++100 end

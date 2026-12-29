@@ -1,0 +1,15 @@
+# The intro, a new game as an English captain, and the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 end

@@ -1,0 +1,101 @@
+# Ship collision: a new English captain, the first port, a merchant of the player's own nation (ship slot 0) set on the
+# cell ahead, Leave Port (no helmsman, YES), then the player sails heading 240 from cell (110, 220) with the sail up. The
+# ship's cell (111, 221) holds code 100 (= 100 + slot 0), written by RunPortScreen's leave branch at departure, so the 46th
+# move (step 92 of the ray) reads code 100: RunVoyage calls ResolveShipEncounterUnk(0, 1) (the collision sound, the ship's
+# heading turn of 120 to 240, random hull and cargo damage with GetLevelFactorUnk for each factor), and the player bounces
+# back two steps. The sail goes down at the collision, so the player stays at (110, 220). See ship-collision.md.
+# The start is tests/replays/hailing.txt (the intro, the first port, the port menu), with the merchant and the player set
+# lines moved before Leave Port. The lines up to the port menu are tests/replays/start.txt.
+# The player's position is set in port: the leave does not write g_playerX or g_playerY (RunPortScreen only reads them),
+# and the first sea tick removes a ship more than 25 cells from the player (UpdatePassingShip), so the player must already be
+# at (110, 220) when the sea starts.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
+
+# --- The player: cell (110, 220), course 240, view centre on it (g_viewHeading = 240 - 167) ---
++0 set g_playerX int 0x1B80            # 110 cells * 64
++0 set g_playerY int 0x3700            # 220 cells * 64
++0 set g_playerFineX int 0x1B8000      # g_playerX << 8
++0 set g_playerFineY int 0x370000      # g_playerY << 8
++0 set g_playerHeading int 0xF0        # course 240 (straight ahead)
++0 set g_viewHeading int 0x49          # click x 160 reads 160 + 7 + 73 = 240
++0 set g_unchartedWarned char 1        # the uncharted-waters message is already given: it would stop the sail (CheckUnchartedWaters)
+
+# --- The merchant (slot 0) and empty slots 1 and 2, set BEFORE Leave Port: the leave branch writes code 100 at its cell ---
+# (Each record is 469 bytes from 0xAFD1C. Set at one time, shipType last, as hailing.txt does.)
++0 set 0xAFEF1 char -1                 # slot 1 shipType: empty
++0 set 0xB00C6 char -1                 # slot 2 shipType: empty
++0 set 0xAFD1E char 3                  # heading sector of 240
++0 set 0xAFD1F int 240                 # headingFine
++0 set 0xAFD23 int 240                 # targetHeading: equal, so no turn at the first move
++0 set 0xAFD2B int 7117                # worldRow (coarse): cell 111
++0 set 0xAFD2F int 14157               # worldCol (coarse): cell 221
++0 set 0xAFD33 int 1822040             # worldRowFine: the ray point at step 110
++0 set 0xAFD37 int 3624390             # worldColFine: the same point, column
++0 set 0xAFD4B int 111                 # mapX
++0 set 0xAFD4F int 221                 # mapY
++0 set 0xAFD53 char 0                  # useAltSpeedUnk: not chasing, so no combat before the collision
++0 set 0xAFD54 int 1103101952          # hullUnk: 24.0 as a float
++0 set 0xAFD58 int 24                  # hullMaxUnk
++0 set 0xAFD5C int 114                 # targetMapX: 3 cells on along the course
++0 set 0xAFD60 int 224                 # targetMapY
++0 set 0xAFD64 char 1                  # isStationaryUnk: the ship stays on its cell
++0 set 0xAFD66 char 1                  # nation 1 (England, the player's own nation): not at war
++0 set 0xAFE6C char 1                  # baseSailSpeedUnk
++0 set 0xAFE6D char 1                  # sailSpeedUnk
++0 set 0xAFE6E char 1                  # altSailSpeedUnk
++0 set 0xAFE71 char 0                  # stateUnk
++0 set 0xAFE72 char 0                  # stateTimer
++0 set 0xAFE73 char 0                  # stateDelayUnk
++0 set 0xAFE76 int 203                 # savedSeaCellUnk: the sea code (the leave branch saves the map value again)
++0 set 0xAFE7A int -1                  # slotUnk[0..3]: no supply or combat slot
++0 set 0xAFE7E int -1                  # slotUnk[4..7]
++0 set 0xAFE82 int -1                  # slotExtraUnk
++0 set 0xAFE86 int -1
++0 set 0xAFE8A char -1                 # chartIndex: no chart
++0 set 0xAFE8B int 0                   # chartCost
++0 set 0xAFEB0 int 0                   # gold
++0 set 0xAFEC0 char 0                  # sightingPendingUnk: no sighting question
++0 set 0xAFEC1 char -1                 # combatSlotUnk 0xFF: no request
++0 set 0xAFEC2 char 0                  # isPirate
++0 set 0xAFEC3 int 0                   # supplyUnk[0] sailcloth
++0 set 0xAFEC7 int 30                  # supplyUnk[1] planks
++0 set 0xAFECB int 0                   # supplyUnk[2] rum
++0 set 0xAFECF int 0                   # supplyUnk[3] water
++0 set 0xAFED3 int 0                   # supplyUnk[4] fruit
++0 set 0xAFED7 int 0                   # supplyUnk[5] meat
++0 set 0xAFEDB int -1                  # progressUnk: not engaged
++0 set g_activeShipCount char 1        # one active ship
++0 set 0xAFD1C char 2                  # shipType 2 (merchant): the slot is in use, written LAST
+
+# --- Leave Port (no helmsman): the leave branch writes code 100 at the merchant's cell (111, 221) ---
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman; the sail stays down
++3000 shot sea          # the sea from Liverpool; the uncharted-waters message may wait for DONE
++1000 click 160 47      # DONE of the uncharted-waters message (no effect at sea)
+
+# --- The sail goes up (the wind gauge, x 155 to 199, y 133 to 181): the player moves, 2 steps per move, a move per 10 ticks,
+#     so the 46th move (the collision) comes within about 9 s of the click ---
++1500 shot ship_ahead   # the sea with the merchant one cell ahead (code 100 under it)
++300 click 177 157      # the sail goes up
++2000 shot sail_up      # the sea, the sail up, the player moving
++3000 shot approach     # about 5 s in: the player is near the merchant's cell
++3000 shot before_collision
++3000 shot collision    # after the collision (ResolveShipEncounterUnk): the sail is down and the player is bounced
+# The collision engages the merchant (useAltSpeedUnk 1); with no crew it strikes its colours: "They're striking their colors, captain!"
++1000 click 160 28      # DONE (box x 136 to 184, y 20 to 36)
++3000 shot after_done
++6000 shot collided     # the sea after the message, the sail down
++100 end

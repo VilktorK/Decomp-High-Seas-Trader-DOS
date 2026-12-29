@@ -1,0 +1,44 @@
+# A game saved and loaded at sea while the month is 255: the date box shows "01650" before and after the load.
+# See month-255.md.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++2000 shot sea_start
++1200 click 160 47
++500 set g_month char -1
++3000 shot sea_255
++100 click 210 194
++5000 shot cabin
++100 click 185 70
++4000 shot options
++1000 click 192 125
++3000 shot save
++1500 click 120 34
++3000 type Dec
++1000 key enter
++3000 shot saved
++1500 click 192 105
++3000 shot load
++1500 click 120 34
++3000 shot load2
++1500 click 140 190
++6000 shot loaded
++1500 click 130 175
++6000 shot loaded2
++1500 click 20 80
++6000 shot sea_loaded
++3000 shot sea_loaded2
++100 end

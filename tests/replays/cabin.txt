@@ -1,0 +1,98 @@
+# The captain's cabin, reached from the port menu (Go to Cabin), then its hotspots (View Titles, Guild Ratings), then the
+# View Logs menu: the Trading Log (buy and sell prices, a good row, NEXT, PREV, DONE), the Journal (three pages), the
+# Events Log, the Crew Log (wage rates and DONE), the Records Log (four pages), a click on the cabin area to leave the
+# log menu, and Exit Cabin on the left strip, which returns to the port.
+# The lines up to the port menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
+# Go to Cabin (menu box x 103 to 117, y 75 to 89). The mouse stays on the box, so the cabin's hover label reads View Logs.
++100 click 110 82
++6000 shot cabin
+# --- Hotspots of the cabin: the hover label names the one under the mouse ---
+# ShowTitles and ShowGuildRatings stay until the next click, anywhere on the screen.
++1500 move 140 62       # View Titles (x 131 to 154, y 53 to 72)
++1500 shot hover_titles
++1500 click 140 62      # View Titles
++3000 shot cabin_titles
++1500 click 140 62      # "Click to Exit"
++3000 shot titles_closed
++1500 click 100 55      # Guild Ratings (x 77 to 120, y 38 to 73)
++3000 shot cabin_ratings
++1500 click 100 55      # "Click to Exit"
++3000 shot ratings_closed
+# --- View Logs (x 96 to 162, y 77 to 92): the log menu ---
++1500 click 130 85
++4000 shot logs_menu
+# Trading Log (x 97 to 111, y 24 to 38): the price list of the revealed ports, by buy price at first
++1500 click 104 31
++6000 shot trading_buy
++1500 click 285 183     # SELL sort (x 270 to 299, y 177 to 190): ports by sell price
++3000 shot trading_sell
++1500 click 270 60      # a good row (x 239 to 307, y 21 to 168): row 4 is the selected good
++3000 shot trading_good
++1500 click 163 191     # NEXT (x 141 to 187, y 185 to 198): the next ten ports, when there are more than ten
++3000 shot trading_next
++1500 click 68 191      # PREV (x 45 to 91, y 185 to 198)
++3000 shot trading_prev
++1500 click 115 191     # DONE (x 93 to 138): back to the log menu
++4000 shot logs_back1
+# Journal (x 97 to 111, y 41 to 55): page 0, then NEXT and PREV between pages 0 to 2
++1500 click 104 48
++5000 shot journal1
++1500 click 163 191     # NEXT
++3000 shot journal2
++1500 click 163 191     # NEXT
++3000 shot journal3
++1500 click 68 191      # PREV
++3000 shot journal2b
++1500 click 115 191     # DONE
++4000 shot logs_back2
+# Events Log (x 97 to 111, y 58 to 72)
++1500 click 104 65
++5000 shot events
++1500 click 208 177     # NEXT (x 185 to 231, y 170 to 184): ten more lines, when there are any
++3000 shot events_next
++1500 click 110 177     # PREV (x 89 to 135, y 170 to 184)
++3000 shot events_prev
++1500 click 160 178     # DONE (x 137 to 183)
++4000 shot logs_back3
+# Crew Log (x 97 to 111, y 75 to 89): the wage rates start at 3, 5 and 7 (apprentice, sailor, soldier)
++1500 click 104 82
++5000 shot crew
++1500 click 168 46      # apprentice '<' (x 161 to 175, y 39 to 53): 3 to 2
++1500 click 184 86      # sailor '>' (x 177 to 191, y 79 to 93): 5 to 6
++1500 click 168 125     # soldier '<' (x 161 to 175, y 118 to 132): 7 to 6
++3000 shot crew_wages
++1500 click 160 191     # DONE (x 137 to 183, y 185 to 198)
++4000 shot logs_back4
+# Records Log (x 97 to 111, y 92 to 106): four pages, NEXT and PREV
++1500 click 104 98
++5000 shot records1
++1500 click 208 191     # NEXT (x 185 to 231, y 185 to 198)
++3000 shot records2
++1500 click 208 191
++3000 shot records3
++1500 click 208 191
++3000 shot records4
++1500 click 110 191     # PREV (x 89 to 135)
++3000 shot records3b
++1500 click 160 191     # DONE
++4000 shot logs_back5
+# Leave the log menu: a click on the cabin area (x 143 to 189, y 115 to 229)
++1500 click 165 190
++4000 shot cabin_after_logs
+# Exit Cabin (left strip x 1 to 45, y 22 to 134): back to the port
++1500 click 20 80
++6000 shot left_cabin
++100 end

@@ -1,0 +1,76 @@
+# Saving a game and loading it again in the same run. A new captain, Drake, English, the ship Hind, the first port.
+# In the cabin, Game Options: Save Game writes slot 1 (named Start) at gold 5000 with nothing aboard. Then the
+# market buys one Coffee and ACCEPTs it. Then Game Options: Load Game loads slot 1 again, and the market shows
+# gold 5000 and nothing aboard. The game files live in memory for this run only.
+# The lines up to the port menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 82       # Go to Cabin (menu box x 103 to 117, y 75 to 89)
++6000 shot cabin
+# --- Save ---
+# Game Options (cabin x 170 to 201, y 55 to 93)
++1500 click 185 70
++3000 shot options
+# Save Game (x 185 to 199, y 118 to 132)
++1500 click 192 125
++3000 shot save_screen
+# Slot 1 (y 28 to 39, x 39 to 281); the slot is empty, so a name is typed (ReadTextInput at x 40, y 30)
++1500 click 120 34
++3000 shot name_input
++100 type Start
++1000 key enter
++3000 shot saved        # back in Game Options; slot 1 now reads Start
+# CONTINUE GAME (x 98 to 160, y 168 to 182): back to the cabin
++1500 click 130 175
++6000 shot cabin_saved
+# Exit Cabin (left strip x 1 to 45, y 22 to 134): back to the port
++1500 click 20 80
++6000 shot port_saved
+# --- Change the state: buy one Coffee and ACCEPT it ---
++1500 click 50 140      # Enter Market
++6000 shot market
++1500 move 217 19       # tap: buy 1 Coffee (UNIT is 1)
++100 down
++50 up
++1500 shot coffee_pending
++1500 click 222 184     # ACCEPT: commit the buy
++3000 shot coffee_bought
++1500 click 293 184     # LEAVE with no changes
++6000 shot left_bought
+# --- Load ---
++1500 click 160 100     # the port menu
++6000 shot menu2
++100 click 110 82       # Go to Cabin
++6000 shot cabin2
++1500 click 185 70      # Game Options
++3000 shot options2
+# Load Game (x 185 to 199, y 98 to 112)
++1500 click 192 105
++3000 shot load_screen
+# Slot 1 (used): a click highlights it
++1500 click 120 34
++3000 shot load_highlight
+# LOAD (x 119 to 165, y 185 to 199) loads the highlighted slot
++1500 click 140 190
++6000 shot loaded
+# CONTINUE GAME
++1500 click 130 175
++6000 shot cabin_loaded
++1500 click 20 80       # Exit Cabin
++6000 shot port_loaded
++1500 click 50 140      # Enter Market: gold 5000 and nothing aboard, as at the save
++6000 shot market_loaded
++1500 click 293 184     # LEAVE with no changes
++6000 shot left_final
++100 end

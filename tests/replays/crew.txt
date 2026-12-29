@@ -1,0 +1,88 @@
+# The crew: the tavern of Liverpool hires sailors, soldiers and apprentices, and the charthouse hires and dismisses a
+# helmsman. The captain is Koomey, the game's name cheat (ApplyCaptainNameCheat): it runs after the new game is set up,
+# and it gives a helmsman of skill 10 aboard, so a second hire dismisses him ("You dismiss your current helmsman before
+# replacing him with this one."). Without a helmsman the port asks before the ship leaves (storm.txt shows it).
+# The lines up to the port menu are tests/replays/start.txt, with the captain's name changed.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Koomey       # the cheat name
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 108 101      # Return to Port: the checkbox, the hover label reads Enter Tavern
++3000 shot back
+# The tavern: Enter Tavern (40 80). Sailors at x 124 to 153, y 74 to 109; soldiers x 233 to 245, y 81 to 131;
+# apprentices x 259 to 319, y 87 to 163; Leave Tavern x 172 to 184, y 72 to 116.
+# The hire screen: + (152, 120), - (136, 120) (a tap is move, down, up 50 ms, one unit), DONE (124, 178), CANCEL (176, 178).
++1500 click 40 80       # Enter Tavern
++5000 shot tavern
++1500 move 138 90       # the hover label of the sailors reads Approach sailor
++1000 shot sailor_label
++1500 click 138 90      # Approach sailor: the sailors' hire screen
++5000 shot sailors0
++1500 move 152 120      # tap +: one sailor
++100 down
++50 up
++1500 shot sailors1
++1500 move 152 120      # tap +: two sailors
++100 down
++50 up
++1500 shot sailors2
++1500 move 136 120      # tap -: back to one
++100 down
++50 up
++1500 shot sailors_minus
++1500 click 124 178     # DONE: the one sailor goes aboard
++4000 shot tavern_hired
++1500 click 138 90      # the sailors again: the tavern still says 15 eager sailors (an open point, see crew.md)
++5000 shot sailors_again
++1500 click 176 178     # CANCEL: no more hired
++4000 shot sailors_again_cancelled
++1500 click 239 100     # Approach soldier
++5000 shot soldiers0
++1500 move 152 120      # tap +
++100 down
++50 up
++1500 shot soldiers1
++1500 click 176 178     # CANCEL: the soldier stays in the tavern
++4000 shot soldiers_cancelled
++1500 click 290 120     # Approach apprentice
++5000 shot apprentices0
++1500 move 152 120      # tap +
++100 down
++50 up
++1500 shot apprentices1
++1500 click 124 178     # DONE
++4000 shot tavern_apprentice
++1500 click 178 80      # Leave Tavern
++6000 shot left_tavern
+# The charthouse: Enter Charthouse (200 175). HIRE (39 183) lists the helmsmen; the candidate row is (17, 33).
+# Hire Helmsman? has YES (127 104) and NO (180 105) for one candidate. NO keeps the helmsman aboard.
++1500 click 200 175     # Enter Charthouse
++6000 shot charthouse
++1500 click 39 183      # HIRE: the helmsman list
++5000 shot candidates
++1500 click 17 33       # the candidate: Hire Helmsman?
++4000 shot confirm
++1500 click 180 105     # NO: the helmsman aboard stays
++3000 shot confirm_no
++1500 click 39 183      # HIRE again
++5000 shot candidates2
++1500 click 17 33
++4000 shot confirm2
++1500 click 127 104     # YES: the new helmsman replaces the one aboard
++4000 shot dismissal    # "You dismiss your current helmsman before replacing him with this one."
++1500 click 160 38      # DONE (the box x 136 to 184, y 30 to 46): the new helmsman is hired
++6000 shot hired
++1500 click 39 183      # HIRE with no helmsman left to offer: nothing happens
++3000 shot no_candidates
++1500 click 303 183     # DONE: back to the port
++5000 shot port_again
++100 end

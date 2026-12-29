@@ -1,0 +1,33 @@
+# The mutiny: ShowMutiny, the picture "Unable to bear the inhumane condition aboard ship" (plank.lbm).
+# UpdateSeaFrame (0x1A0F7) calls RollMutiny (0x5FAC8) when g_turnTicks (0x97349) reaches 0x9C4 (2500) and again at 5000
+# (after UpdateTurn). RollMutiny does nothing while g_player.morale (0xB8B20) is above 10. Otherwise it rolls a mutiny at
+# 10 times (11 minus morale) percent, and with no leg sailing (g_inVoyageLeg, 0x9733B, is 0) it calls ShowMutiny and then
+# QuitToDos. At morale 0 the roll is certain (110 percent).
+# So the run sets morale to 0 once the ship is at sea, then sets g_turnTicks to 2499: the next sea frame is the 2500 roll.
+# No turn (5000) comes first, and no ration changes the morale. The game then waits on the picture's DONE, so the
+# replay ends there (clicking DONE would call QuitToDos).
+# The lines up to the sea are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
+# Leave Port: the menu reads the checkbox column (x 103 to 117), not the text.
++100 click 110 63
++4000 shot leaving
+# YES: leave without a helmsman. The sail stays down; the sea view runs.
++100 click 120 48
++4000 shot sea
+# The timed sets, once the sea runs: morale 0, then the next sea frame is the 2500 mutiny roll.
++100 set g_player.morale int 0
++100 set g_turnTicks int 2499
++3000 shot mutiny        # ShowMutiny: "Unable to bear the inhumane condition aboard ship", waits on DONE
++100 end

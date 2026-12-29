@@ -1,0 +1,191 @@
+# Sea battle seen through the sea view: the ship under the sight (telescope), a broadside from the enemy, the player's own
+# broadside to the left with its shot in flight, and the ammunition menu.
+# The lines up to Leave Port are those of tests/replays/combat-manual.txt: intro, a new English captain, the first port.
+#
+# Why the player is moved (the earlier scene put it at 300,150): that cell is inland in original/MAP.DAT (value 1, land).
+# CastSeaRay (0x15C9B) stops at the first cell coded 1 to 199 (not 21 to 24), so the ray from the player's own cell hit
+# land and HandleSeaViewClick never reached its ship branch. The player is now on open water, cell (509, 138), and the enemy
+# 3 cells ahead of him at (512, 138). Cell 138 of the row 509 to 512 run is open sea (value 0 or 200 to 254 in MAP.DAT).
+#
+# The enemy is set before Leave Port, because RunPortScreen (0x2306F) writes its marker (100 + slot) on its sea cell as the
+# ship leaves port. The marker is also written again with a set line before the sea-view click (a pointer write, the same
+# value 100 that EnterCombatMode keeps: it keeps cells 100 to 109 when it turns the sea into the wind fill).
+#
+# The gates of the enemy's broadside, and what each set below fixes (found by reading the flags in trial runs):
+# - isStationaryUnk must be 1. IsShipDisabledUnk makes it 3 when the average of conditionUnk[0..2] is above 50, and 3 is
+#   sticky (UpdateShipCombatState keeps it). The earlier value 100 did that, so the ship never fired. Now 50 each.
+# - fireSideUnk must be above 0. For the bearing 270 from the enemy to the player, the heading byte must be 0 or 6
+#   (sectorA 0, sectorB 6). Heading 9 gave 0. Now heading 6: fireSide 2, batteries 0 to 3.
+# - progressUnk must be -1 (FireShipBroadside returns above -1). SettleShipGold adds the sector wear sum (1200 a tick) to
+#   the ship's gold; a gold above 2400 makes the ship sink (progressUnk 0 to 64) and then removes it (shipType 0xFF, which
+#   also hid the telescope sprite). The gold is set far below 0, so the ship stays for the scene.
+# - The sector wear stays (AssignShipCrew releases batteries through ReleaseBatteryCrewUnk while damage minus crewWage times
+#   the crew is at least 1). It is needed for that function and it is what makes the gold grow.
+#
+# The telescope (HandleSeaViewClick, 0x2559B): mirrored when the heading byte gives a sector 3 to 8 (heading 5 to 10).
+# The player's broadside (FireCannonGroup 0xC = batteries 0 to 3, the click at 75 150) goes out at g_leftAngleUnk
+# (heading + 480 units, 90 degrees to the side). The sea view is turned there (g_viewHeading 313), so the shot is listed
+# by the wall ray (AddVisibleObject) and drawn by DrawVisibleObjects (DrawShotSpriteUnk) when its delay of 10 + range (15)
+# frames has run out.
+#
+# The enemy (slot 0, record 0xAFD1C), set before departure:
+# - shipType 0 (Fluyt), chasing (useAltSpeedUnk 0xAFD53 = 1), isStationaryUnk 0xAFD64 = 1.
+# - heading byte 0xAFD1E = 6, headingFine and targetHeading 960. The ship turns slowly in the scene (heading 6 at the sight
+#   click, 5 by 76 s): the sight mirrors every heading from 5 to 10.
+# - ratingUnk 0xAFE8F = 80: GetShipRatingBonusUnk must be at least the distance, 3 cells.
+# - conditionUnk (0xAFDC7, 0xAFDCB, 0xAFDCF) at 50 each: average 50, not above 50, so the ship is not disabled.
+# - 8 soldiers and 8 sailors (weight 32, above the strike threshold 12), eight batteries of three guns, ammunition.
+# - progressUnk -1, gold -2000000000 (see above).
+# - sectorWearUnk (int[12] at 0xAFD97, the wear of the hull sectors): 100 each, so damage is 1200.
+#
+# Set lines (time 0 relative to their line, in order):
+
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
+# --- the enemy ship, set while the helmsman question waits (before the departure marks its cell) ---
++0 set 0xAFD1C char 0                   # shipType 0 (Fluyt): in use
++0 set 0xAFD53 char 1                   # useAltSpeedUnk: chasing
++0 set 0xAFD64 char 1                   # isStationaryUnk: the ship keeps its target, and canFire is allowed
++0 set 0xAFD1E char 6                   # heading 6: fireSide 2 (batteries 0 to 3) for the bearing 270; the sight mirrors it (sector 4)
++0 set 0xAFD1F int 960                  # headingFine: sector 6
++0 set 0xAFD23 int 960                  # targetHeading: no turn
++0 set 0xAFEB0 int -2000000000          # gold: far below 0. SettleShipGold adds the sector wear (1200 a tick), and a gold above 2400
+# starts the sinking (progressUnk 0 to 64, then the ship is removed). At this value the scene never reaches that.
++0 set 0xAFD2B int 32768                # worldRow: cell 512
++0 set 0xAFD2F int 8832                 # worldCol: cell 138
++0 set 0xAFD33 int 8388608              # worldRowFine = worldRow << 8
++0 set 0xAFD37 int 2260992              # worldColFine = worldCol << 8
++0 set 0xAFD4B int 512                  # mapX: the sea map row the marker is written on
++0 set 0xAFD4F int 138                  # mapY: the sea map column
++0 set 0xAFEE3 char 0                   # combatState: attacking
++0 set 0xAFEEB char 1                   # engagedUnk
++0 set 0xAFEED int 0x2EE                # engageTicksUnk
++0 set 0xAFEDB int -1                   # progressUnk: not sinking (FireShipBroadside needs it at -1)
++0 set 0xAFEE4 char 1                   # canFireUnk
++0 set 0xAFD58 int 100                  # hullMaxUnk
++0 set 0xAFD54 int 1120403456           # hullUnk: 100.0 as a float
++0 set 0xAFE48 char 2                   # levelUnk
++0 set 0xAFE66 int 60                   # morale
++0 set 0xAFE49 int 0                    # apprenticeCount
++0 set 0xAFE4D int 8                    # soldierCount
++0 set 0xAFE51 int 8                    # sailorCount
++0 set 0xAFE8F int 80                   # ratingUnk: the rating bonus of GetShipRatingBonusUnk (at least 3 cells)
++0 set 0xAFEAF char 1                   # isSailingUnk
++0 set 0xAFE93 char 0                   # ammoType: round
++0 set 0xAFE94 int 100                  # roundAmmo
++0 set 0xAFE98 int 100                  # chainAmmo
++0 set 0xAFE9C int 100                  # grapeAmmo (the fire test of UpdateShipEngagement reads it)
++0 set 0xAFE44 int 0                    # ratingRowUnk (top byte): row 0 of the range table
++0 set 0xAFD97 int 100                  # sectorWearUnk[0]: hull wear, so the crew release runs
++0 set 0xAFD9B int 100                  # sectorWearUnk[1]
++0 set 0xAFD9F int 100                  # sectorWearUnk[2]
++0 set 0xAFDA3 int 100                  # sectorWearUnk[3]
++0 set 0xAFDA7 int 100                  # sectorWearUnk[4]
++0 set 0xAFDAB int 100                  # sectorWearUnk[5]
++0 set 0xAFDAF int 100                  # sectorWearUnk[6]
++0 set 0xAFDB3 int 100                  # sectorWearUnk[7]
++0 set 0xAFDB7 int 100                  # sectorWearUnk[8]
++0 set 0xAFDBB int 100                  # sectorWearUnk[9]
++0 set 0xAFDBF int 100                  # sectorWearUnk[10]
++0 set 0xAFDC3 int 100                  # sectorWearUnk[11]
+# The eight batteries (13 bytes each from 0xAFDDF: gunCount, cannon type, reload, manned)
++0 set 0xAFDDF int 3
++0 set 0xAFDE3 int 0
++0 set 0xAFDE7 int 0
++0 set 0xAFDEB char 1
++0 set 0xAFDEC int 3
++0 set 0xAFDF0 int 0
++0 set 0xAFDF4 int 0
++0 set 0xAFDF8 char 1
++0 set 0xAFDF9 int 3
++0 set 0xAFDFD int 0
++0 set 0xAFE01 int 0
++0 set 0xAFE05 char 1
++0 set 0xAFE06 int 3
++0 set 0xAFE0A int 0
++0 set 0xAFE0E int 0
++0 set 0xAFE12 char 1
++0 set 0xAFE13 int 3
++0 set 0xAFE17 int 0
++0 set 0xAFE1B int 0
++0 set 0xAFE1F char 1
++0 set 0xAFE20 int 3
++0 set 0xAFE24 int 0
++0 set 0xAFE28 int 0
++0 set 0xAFE2C char 1
++0 set 0xAFE2D int 3
++0 set 0xAFE33 int 0
++0 set 0xAFE35 int 0
++0 set 0xAFE39 char 1
++0 set 0xAFE3A int 3
++0 set 0xAFE3E int 0
++0 set 0xAFE46 char 1
++0 set 0xAFDCF int 50                   # conditionUnk[2]: average 50 (not above 50: the ship is not disabled)
++0 set 0xAFDC7 int 50                   # conditionUnk[0]
++0 set 0xAFDCB int 50                   # conditionUnk[1]
++0 set 0xB89D5 int 300                  # the last cell, so no cell event runs at sea
++0 set 0xB89D9 int 150
++0 set 0xB8BA4 int 10                   # round shot: the menu of the first click
++0 set 0xB8BA8 int 0
++0 set 0xB8BAC int 0
++100 click 120 48       # YES: leave without a helmsman; the departure marks the enemy's cell 100
++8000 shot sea_start
+# --- the player's cell, set at sea: open water (509, 138), heading 0, the sight view heading 1760 (course minus 160) ---
++0 set 0x97341 int 0
++0 set 0x9733D int 1760
++0 set 0x97366 int 32576
++0 set 0x9736E int 8339456
++0 set 0x9736A int 8832
++0 set 0x97372 int 2260992
++0 set 0xB89D5 int 509
++0 set 0xB89D9 int 138
++500 shot placed        # the gunports warning: combat has started
++300 click 160 38       # DONE
++1500 shot combat       # the combat panel
++1000 set *g_seaMapRows[512]+138 char 100   # the enemy's marker, written again (the same value 100 that EnterCombatMode keeps)
++1000 click 160 65      # the sea view at the ship: sight angle 7, a hit at 3 cells: DrawShipDamageChar, DrawMirroredSprite
++1500 shot damage
++1000 click 167 65
++1500 shot damage2
++1000 click 175 65
++1500 shot damage3
++3000 shot enemy_fire   # the enemy's batteries 0 to 3 fire (FireShipBattery), shots in flight
++3000 shot enemy_fire2
++1000 click 65 132      # ammo menu: SelectAmmunitionType (round 10)
++1500 shot ammo_menu
++500 click 160 90       # CANCEL
++1500 set 0xB8BA4 int 0 # no round shot left
++1000 click 65 132      # ShowAmmoMessage: 'Out of ammo!'
++1500 shot ammo_empty
++500 click 160 28       # DONE of the message (box x 136 to 184, y 20 to 36)
++1500 shot end_state
+# --- the player's broadside to the left (batteries 0 to 3), the view turned to that side: the shot in flight ---
++100 set 0xB8BA4 int 100                # round shot again
++100 set 0x9733D int 313                # view turned: the left ray (heading 0 + 480 units) at the centre column
++800 click 75 150                       # cannon group 0xC: batteries 0 to 3 fire to the left
++100 shot shot_a
++100 shot shot_b
++100 shot shot_c
++100 shot shot_d
++100 shot shot_e
++100 shot shot_f
++100 shot shot_g
++100 shot shot_h
++100 shot shot_i
++100 shot shot_j
++100 shot shot_k
++100 shot shot_l
++100 end

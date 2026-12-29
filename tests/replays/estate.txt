@@ -1,0 +1,54 @@
+# The estate of the home port (Liverpool): buy the small estate in the tavern (Buy Estate, YES), see the estate screen,
+# then visit it from the port (Visit Estate). The captain is named Boost, so the game's own debug key R (sea and port,
+# name "Boost") can then raise the estate to the large house with six pieces of art, and the arriving-home message shows.
+# The lines up to the port are tests/replays/start.txt (intro, a new game, the first port), with the name Boost.
+# The set line: the small estate's base price (g_estatePriceUnk0, 0x9731F) is 1000 instead of the game's own value,
+# which is above the 5000 gold of a new game (Buy Estate never showed with 5000 gold). ResetVoyageState then raises it
+# by 0 to 6 percent, so the offer costs 1000 to 1060 gold.
+set g_estatePriceUnk0 int 1000
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Boost
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # the checkbox of Return to Port: back to the port
++3000 shot back
+# The tavern: Buy Estate is the box x 160 to 229, y 94 to 179, offered at the home port when the gold reaches the price.
++1500 click 40 80       # Tavern
++4000 shot tavern
++1500 move 190 130      # the hover label reads Buy Estate
++1500 shot buy_hover
++1500 click 190 130     # Buy Estate: the offer with its price and YES and NO
++4000 shot offer
++1500 click 136 78      # YES (x 113 to 159, y 71 to 85): the gold is paid, the estate is the small one
++4000 shot bought
++1500 click 296 112     # DONE of the estate screen (x 273 to 319, y 105 to 119)
++4000 shot estate
++1500 click 177 80      # Leave Tavern (x 171 to 184, y 71 to 93)
++4000 shot left
+# The port now has Visit Estate (x 131 to 169, y 147 to 174).
++1500 move 150 160     # the hover label reads Visit Estate
++1500 shot visit_hover
++1500 click 150 160    # Visit Estate: the estate screen again, with no treasures
++4000 shot visit
++1500 click 296 112    # DONE
++3000 shot visit_done
+# The debug key R, with the captain named Boost, makes the estate the large one with six pieces of art: the arriving-home
+# message (DONE at x 137 to 183, y 161 to 175), then the estate screen.
++1500 key r
++3000 shot boost
++1500 click 150 160    # Visit Estate: the large house, six pieces
++4000 shot large
++1500 click 160 168    # DONE of the arriving-home message
++4000 shot large_home
++1500 click 296 112    # DONE of the estate screen
++4000 shot large_done
++100 end

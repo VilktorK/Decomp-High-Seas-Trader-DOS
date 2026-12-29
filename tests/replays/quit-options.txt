@@ -1,0 +1,34 @@
+# END GAME in the options, in a game without a sound card whose music was switched on. QuitToDos (0x366BF) then asks the
+# music driver whether something plays, but there is no driver: the Miles library reads low DOS memory through address 0
+# (HW_NEAR in src/game/parts/p35C67.c). It finds no music there, and the game ends.
+# The lines up to the cabin are tests/replays/cabin.txt.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
+# Go to Cabin (menu box x 103 to 117, y 75 to 89). The mouse stays on the box, so the cabin's hover label reads View Logs.
++100 click 110 82
++6000 shot cabin
++1500 click 185 70      # Game Options (x 170 to 201, y 55 to 93)
++3000 shot options
++1000 click 192 65      # Music (x 185 to 199, y 58 to 72): on
++1500 shot music_on
++1000 click 192 65      # and off: the game asks the driver only when it had music
++1500 shot music_off
++1000 click 192 65      # and on again
++1500 shot music_on_again
++1000 click 52 65       # Sound (x 45 to 59, y 58 to 72): on; it plays a sound
++1500 shot sound_on
++1000 click 193 175     # END GAME (x 162 to 224, y 168 to 182)
++2000 shot are_you_sure
++500 click 136 38       # YES: the game exits with 0
++3000 end

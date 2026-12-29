@@ -1,0 +1,9 @@
+address,microseconds,combat_microseconds,polls,loop
+0x22EC1,1600,1600,1,RunCabinScreen: the cabin with its hover labels
+0x23A6E,4800,4800,1,RunPortScreen: the port picture; a new animation picture every 15 passes
+0x2FD18,17600,24800,1,RunVoyage: the sea and combat loop calls delay(0)
+0x3ECF6,2400,2400,1,RunTavernScreen: the tavern picture; drawn again every 20 passes
+0x52E17,60,60,1,RunBoarding: the fight; a new round every 3000 passes
+0x619AC,33400,33400,2,PlayAnimation: decodes and shows one picture; its delays come on top
+0x68C7E,1550,1550,0,FadeInPalette: one of 63 steps
+0x68D56,1750,1750,0,FadeOutPalette: one of 64 steps

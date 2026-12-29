@@ -1,0 +1,68 @@
+# Replay: system-menus. The game starts with the options -p and -4 (RunGame calls LoadPDelayTable and Load4DelayTable,
+# which read PDELAY.TXT and 4DELAY.TXT from the game folder). Then a new captain saves Game Options slot 1 and saves
+# into the used slot again: the Overwrite? box (AskOverwriteSave) gives CANCEL, CHANGE NAME and SAME NAME in turn. At
+# the end the port pauses on p (HandleKeyPress calls WaitForKey) and space ends the pause.
+# The lines up to the port menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+option -p
+option -4
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 82       # Go to Cabin (menu box x 103 to 117, y 75 to 89)
++6000 shot cabin
+# --- Game Options: Save Game into slot 1, which is empty (slot 1 is y 28 to 39, x 39 to 281) ---
++1500 click 185 70      # Game Options (cabin x 170 to 201, y 55 to 93)
++3000 shot options
++1500 click 192 125     # Save Game (x 185 to 199, y 118 to 132)
++3000 shot save_screen
++1500 click 120 34      # slot 1 is empty: the name input
++3000 shot name_input
++100 type Start
++1000 key enter
++3000 shot saved        # back in Game Options; slot 1 reads Start
+# --- Save into the used slot 1: AskOverwriteSave, first CANCEL (returns 0) ---
++1500 click 192 125     # Save Game again
++3000 shot save_again
++1500 click 120 34      # slot 1 is used: the Overwrite? box
++3000 shot overwrite_box
++1500 click 160 121     # CANCEL (x 128 to 190, y 114 to 128): the slot list again
++3000 shot overwrite_cancelled
++1500 click 160 188     # CANCEL of the save screen (x 119 to 213, y 181 to 195): Game Options again
++3000 shot options_cancelled
+# --- CHANGE NAME (returns 2): a new name is typed for slot 1 ---
++1500 click 192 125
++3000 shot save_again2
++1500 click 120 34
++3000 shot overwrite_box2
++1500 click 160 105    # CHANGE NAME (x 128 to 190, y 98 to 112)
++3000 shot change_name_input
++100 type Other
++1000 key enter
++3000 shot changed      # back in Game Options; slot 1 reads Other
+# --- SAME NAME (returns 1): slot 1 is saved again under its own name ---
++1500 click 192 125
++3000 shot save_again3
++1500 click 120 34
++3000 shot overwrite_box3
++1500 click 160 88     # SAME NAME (x 128 to 190, y 82 to 95)
++3000 shot same_name_saved
++1500 click 130 175    # CONTINUE GAME (x 98 to 160, y 168 to 182): the cabin
++6000 shot cabin_back
++1500 click 20 80      # Exit Cabin: the port
++6000 shot port_back
+# --- WaitForKey: p in the port starts the pause, the next key (space) ends it ---
++1500 key p
++2000 shot paused
++2000 key space
++3000 shot resumed
++100 end

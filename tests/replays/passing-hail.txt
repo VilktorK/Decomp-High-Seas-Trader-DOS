@@ -1,0 +1,96 @@
+# Passing-ship hail: a new English captain, the first port, leave port without a helmsman (as hailing.txt), then a
+# merchant of the player's own nation (ship slot 0) one cell from the player on the course 240. No click starts the hail:
+# UpdatePassingShip (0x50BC2) calls RunShipHail (0x643E0) by itself, because the ship is within 3 cells (d = 1), its
+# request byte is not -1 (combatSlotUnk 0 = planks), g_inCombat is 0 and g_inVoyageLeg is 0.
+# RunShipHail shows "Captain, the Merchant is hailing us!" (DONE at the top right), then the planks request with
+# SELL SUPPLIES and IGNORE REQUEST. SELL SUPPLIES (120 96) sells the planks, and DONE ends it. SingularizeWord
+# (0x64320) turns "tons" into "ton" for a count below 2. See passing-hail.md.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman; the sail stays down
++3000 shot sea          # the sea, no ship
+
+# --- The player: cell (110, 220), course 240, view centre on it (as hailing.txt) ---
++1000 set g_playerX int 0x1B80          # 110 cells * 64
++0 set g_playerY int 0x3700             # 220 cells * 64
++0 set g_playerFineX int 0x1B8000       # g_playerX << 8
++0 set g_playerFineY int 0x370000       # g_playerY << 8
++0 set g_playerHeading int 0xF0         # course 240 (straight ahead)
++0 set g_viewHeading int 0x49           # click x 160 reads 240
+
+# --- Empty ship slots 1 and 2 (records of 469 bytes from 0xAFD1C), so that no zeroed record runs as a ship ---
++0 set 0xAFEF1 char -1                 # slot 1 shipType: empty
++0 set 0xB00C6 char -1                 # slot 2 shipType: empty
+
+# --- The merchant: slot 0, cell (111, 221), fine position on the ray of 240 (as hailing.txt) ---
++0 set 0xAFD1E char 3                  # heading sector of 240
++0 set 0xAFD1F int 240                 # headingFine
++0 set 0xAFD23 int 240                 # targetHeading
++0 set 0xAFD2B int 7117                # worldRow (coarse, 64 per cell): cell 111
++0 set 0xAFD2F int 14157               # worldCol (coarse): cell 221
++0 set 0xAFD33 int 1822040             # worldRowFine
++0 set 0xAFD37 int 3624390             # worldColFine
++0 set 0xAFD4B int 111                 # mapX
++0 set 0xAFD4F int 221                 # mapY
++0 set 0xAFD53 char 0                  # useAltSpeedUnk: not chasing, so no combat
++0 set 0xAFD54 int 1103101952          # hullUnk: 24.0 as a float
++0 set 0xAFD58 int 24                  # hullMaxUnk
++0 set 0xAFD5C int 114                 # targetMapX: 3 cells on along the course
++0 set 0xAFD60 int 224                 # targetMapY
++0 set 0xAFD64 char 0                  # isStationaryUnk
++0 set 0xAFD66 char 1                  # nation 1 (England, the player's own nation)
++0 set 0xAFD67 int 5                   # sectorHitUnk[0] (not in the spec): the request is priced from it; 5 gives 1 ton
++0 set 0xAFE6C char 1                  # baseSailSpeedUnk: the move countdown
++0 set 0xAFE6D char 1                  # sailSpeedUnk
++0 set 0xAFE6E char 1                  # altSailSpeedUnk
++0 set 0xAFE71 char 0                  # stateUnk
++0 set 0xAFE72 char 0                  # stateTimer
++0 set 0xAFE73 char 0                  # stateDelayUnk
++0 set 0xAFE76 int 203                 # savedSeaCellUnk: the sea code under the cell (MAP.DAT 203, sea)
++0 set 0xAFE7A int -1                  # slotUnk[0..3]: no supply or combat slot
++0 set 0xAFE7E int -1                  # slotUnk[4..7]
++0 set 0xAFE82 int -1                  # slotExtraUnk
++0 set 0xAFE86 int -1
++0 set 0xAFE8A char -1                 # chartIndex: no chart
++0 set 0xAFE8B int 0                   # chartCost
++0 set 0xAFEB0 int 0                   # gold
++0 set 0xAFEC0 char 0                  # sightingPendingUnk: no sighting question
++0 set 0xAFEC1 char 0                  # combatSlotUnk 0: planks, so RunShipHail runs (-1 would never hail)
++0 set 0xAFEC2 char 0                  # isPirate
++0 set 0xAFEC3 int 0                   # supplyUnk[0] sailcloth
++0 set 0xAFEC7 int 30                  # supplyUnk[1] planks: the ship's stock
++0 set 0xAFECB int 0                   # supplyUnk[2] rum
++0 set 0xAFECF int 0                   # supplyUnk[3] water
++0 set 0xAFED3 int 0                   # supplyUnk[4] fruit
++0 set 0xAFED7 int 0                   # supplyUnk[5] meat
++0 set 0xAFEDB int -1                  # progressUnk: not engaged
++0 set 0xB8B3C int 30                  # g_player.planks: the player's planks, 10 per ton (so the sale can be paid)
++0 set g_activeShipCount char 1        # one active ship
++0 set 0xAFD1C char 2                  # shipType 2 (merchant): the slot is in use, written LAST
+
+# --- The hail starts at once (the ship is 1 cell away). DONE (x 256 to 302, y 9 to 23) ends the first message ---
++1500 shot ship_set                    # "Captain, the Merchant is hailing us!" with DONE at the top right
++1500 click 279 16                     # DONE
++2500 shot offer                      # "... If you have 1 ton of planks, I'd gladly pay you 32 gold." SELL SUPPLIES, IGNORE REQUEST
+
+# --- SELL SUPPLIES (x 97 to 159, y 89 to 103): the sale; DONE (x 137 to 183, y 31 to 45) ends it ---
++300 click 120 96
++2500 shot sold                       # "You exchange the supplies for 32 gold." with DONE
++300 click 160 38                     # DONE: the sale ends and the ship sails on
++2500 shot after_sale                 # the sea; the uncharted-waters message comes at the first chart check
++1500 click 160 47                    # DONE of the uncharted-waters message (x 137 to 182, y 41 to 54)
++1500 shot back_at_sea                # the sea after DONE
++100 end

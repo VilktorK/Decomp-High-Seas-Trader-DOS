@@ -1,0 +1,30 @@
+# Quit to Dos: Alt+X in the port opens ConfirmQuitToDos ("Quit to Dos, captain?", YES and NO on the top 16 rows).
+# NO (x 273 to 318, y 1 to 15) restores those rows and the port goes on. A second Alt+X opens the prompt again, and
+# YES (x 225 to 271, y 1 to 15) returns 1, so HandleKeyPress calls QuitToDos, which exits to DOS with code 0. That exit
+# ends the replay: there is no `end` line after it.
+# The prompt's wait loop (0x1D9ED) calls no clock function, so the press must come at the key's own millisecond
+# (`+0 down` after `key alt_x`); see quit-dialog.md. The pointer is moved onto the button before each key.
+# The lines up to the port are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
+# --- Alt+X in the port: the pointer on NO, then the key and the press at the same millisecond ---
++1500 move 295 8        # NO (x 273 to 318, y 1 to 15)
++500 key alt_x
++0 down
++10 shot quit_no        # during the prompt's 50 ms delay: NO pressed
++200 up
++3000 shot quit_no_after
+# --- Alt+X again, the pointer on YES: the program exits with 0 ---
++1500 move 248 8        # YES (x 225 to 271, y 1 to 15)
++500 key alt_x
++0 down
++10 shot quit_yes       # during the prompt's 50 ms delay: YES pressed

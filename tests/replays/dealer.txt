@@ -1,0 +1,83 @@
+# The estate of Liverpool, from the tavern: the box that reads Buy Estate, an offer declined (NO), then bought (YES),
+# the estate screen, and the tavern again without the box. The captain is Koomey: a cheat name of the game that sets
+# the gold to 1000000 after the new game (the estate of the home port costs 714000 here, and the lower tiers need more
+# gold than the first visit has). The lines up to the port are tests/replays/start.txt, but with that name.
+# The art dealer is at the end: the ship leaves Liverpool, and set lines put tavern person 0 and the ship at Lisbon
+# (port 27), where the arrival search of RunPortScreen finds the person and the tavern shows Approach dealer. The home
+# port never has a dealer, so the set lines are the only way here (see dealer.md).
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Koomey       # the captain's name (the game's cheat: gold 1000000)
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # the checkbox of Return to Port: back to the port
++6000 shot back
++1500 click 50 140      # Market: the gold is read here (1000000), then LEAVE with no changes
++6000 shot market
++1500 click 293 184
++6000 shot left_market
++1500 click 40 80       # Tavern
++6000 shot tavern
++1500 move 190 130      # hover the box: Buy Estate (no dealer sits at the home port)
++1500 shot hover
++1500 click 190 130     # the box: the estate offer, 714000 gold
++4000 shot offer
++1500 click 184 78      # NO: the offer is declined and the tavern stays
++3000 shot declined
++1500 move 190 130
++1500 click 190 130     # the box again: the same offer
++4000 shot offer_again
++1500 click 136 78      # YES: the estate is bought, and the estate screen opens
++5000 shot estate
++1500 click 296 112     # DONE of the estate screen
++4000 shot estate_done
++1500 move 190 130      # the box is gone after the purchase
++1500 shot hover_after
++1500 click 178 95      # Leave Tavern: back to the port
++6000 shot left
++1500 click 50 140      # Market again: the gold is now 1000000 - 714000
++6000 shot market_after
++1500 click 293 184     # LEAVE with no changes
++6000 shot left_again
+
+# --- Leave Liverpool for the sea. Koomey has a helmsman (g_player.hasHelmsman), so Leave Port asks nothing ---
++1500 click 160 100     # the port menu
++6000 shot menu_leave
++1500 click 110 63      # Leave Port: the ship goes to sea
++8000 shot sea          # the sea; the first hostile ship comes about 83 s after leaving, so the set lines come first
+
+# --- The art dealer: tavern person 0 is at Lisbon (port 27) and the ship is docked there ---
++100 set 0xB0802 char 27    # g_tavernPeople[0].portIndex = 27: the arrival search of RunPortScreen finds person 0
++100 set 0xB8EDF char 27    # g_inPortUnk = 27: RunVoyage's port block runs RunPortScreen(27), the arrival
++6000 shot lisbon           # the port of Lisbon
+
+# --- Lisbon's tavern: Lisbon is region 3, whose Tavern box is x 1 to 93, y 81 to 156 (Liverpool, region 5, has y 9 to 101,
+# so (40, 80) was in it there, but it is the top edge here); the dealer box (190, 130) is in the tavern, not the Dock ---
++1500 click 40 100         # Tavern
++6000 shot tavern_lisbon
++1500 move 190 130
++1500 shot hover_dealer     # reads Approach dealer
++1500 click 190 130        # the painting offer of the dealer
++4000 shot art_offer
++1500 click 184 68         # NO: declined, the dealer stays
++3000 shot art_declined
++1500 move 190 130
++1500 click 190 130        # the same offer again
++4000 shot art_offer_again
++1500 click 136 68         # YES: bought (the price is 10000 to 19999; the gold is 286000)
++4000 shot art_paid
++1500 click 144 58         # DONE of the purchase (x 121 to 167, y 51 to 65)
++4000 shot art_done        # the tavern again, without the dealer
++1500 move 190 130
++1500 shot hover_after_art # no Approach dealer after the purchase
++1500 click 178 95         # Leave Tavern: back to the port of Lisbon
++6000 shot lisbon_left
++100 end

@@ -1,0 +1,115 @@
+# No water at sea: with a water ration of 0, UpdateCrewTurn (0x5F389) takes 10 to 15 percent of a crew count that it has
+# not set yet (0x5F3C6). It reads the 8063 (0x1F7F) that __chp left on the stack, so the whole crew is gone in one turn.
+# The run is tests/replays/wages.txt with one change: g_player.water is 0 from the port on. See no-water.md.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 108 101      # Return to Port
++3000 shot back
+
+# --- Liverpool: the owed wages (150) and the tax (200) are more than the gold (100); the rations stocks are raised ---
++100 set g_player.wagesOwed int 150
++100 set g_player.taxOwed int 200
++100 set g_player.gold int 100
++100 set g_player.water int 0
++100 set g_player.meat int 100000
++100 set g_player.rum int 100000
++100 set g_player.fruitStock int 100000
++1500 click 160 100     # the port menu
++4000 shot menu_due
++1500 click 110 63      # Leave Port: the owed wages are asked first
++3000 shot owed_prompt
++1500 click 172 48      # NO: stay in port; the wages stay owed (the same click answers the helmsman question)
++3000 shot owed_no      # the tax collector: "You cannot leave port until you have raised sufficient funds"
++1500 click 160 58      # DONE of the tax collector
++3000 shot tax_blocked
++100 move 300 120       # the pointer off the DONE box
+
+# --- Gold 1000 covers both now: the owed wages are paid on leaving, then the helmsman question, then the tax ---
++1500 set g_player.gold int 1000
++100 click 160 100     # the port menu
++4000 shot menu_paid
++1500 click 110 63     # Leave Port
++3000 shot owed_paid_port
++1500 click 224 28     # DONE: "Now that you can afford them"
++3000 shot helmsman_again
++1500 click 124 48     # YES to the helmsman question
++3000 shot tax_paid_prompt
++1500 click 160 58     # DONE: the collector withdraws the tax and the ship sails
++5000 shot sea_start
++100 move 300 120
+
+# --- The Crew Log at sea (the crew and their wage rates), then back to the sea ---
++1500 click 210 194    # CABIN (out of combat)
++4000 shot cabin_sea
++1500 click 130 85     # View Logs
++4000 shot logs_menu
++1500 click 104 82     # Crew Log
++5000 shot crew_log
++1500 click 160 191    # DONE: back to the log menu
++4000 shot logs_back1
++1500 click 165 190    # a click on the cabin area: leave the log menu
++3000 shot cabin_back
++1500 click 20 80      # Exit Cabin: back to the sea
++4000 shot sea_1
++100 move 300 120
+
+# --- Turn 1: gold (630 after the port) covers the month's wages: no warning ---
++100 set g_turnTicks int 4999
++2000 shot turn1_paid
++4000 shot after1
+
+# --- Turn 2: no gold: the wages are owed and "Nervously, you announce..." shows; morale down 5 ---
++1000 set g_player.gold int 0
++100 set g_turnTicks int 4999
++2000 shot turn2_unpaid
++1500 click 160 78     # DONE of the warning (the pointer stays on it until the shot)
++3000 shot after2
++100 move 300 120
+
+# --- Turn 3: still no gold: the same warning; the owed wage is set again, not added to ---
++1000 set g_turnTicks int 4999
++2000 shot turn3_unpaid
++1500 click 160 78     # DONE of the warning
++3000 shot after3
++100 move 300 120
+
+# --- Turn 4: gold 500 covers this month's wages and the owed wages: "Now that you can afford them" ---
++1000 set g_player.gold int 500
++100 set g_turnTicks int 4999
++2000 shot turn4_owed_paid
++1500 click 224 28     # DONE
++3000 shot after4
++100 move 300 120
+
+# --- Year's end: g_month 11 makes the next turn the 12th. Passenger income 2000 (0x99620) makes this year's net
+#     positive, so AssessMonthlyTax adds the tax to g_player.taxOwed; then RollYearLedger starts the next year ---
++1000 set g_month char 11
++100 set 0x99620 int 2000
++100 set g_turnTicks int 4999
++2000 shot year_end
+
+# --- The Records Log: last year's ledger (the Wages row) ---
++1500 click 210 194    # CABIN
++4000 shot cabin_sea2
++1500 click 130 85     # View Logs
++4000 shot logs_menu2
++1500 click 104 98     # Records Log
++5000 shot records_ledger
++1500 click 160 191    # DONE: back to the log menu
++4000 shot logs_back2
++1500 click 165 190    # a click on the cabin area: leave the log menu
++3000 shot cabin_back2
++1500 click 20 80      # Exit Cabin
++4000 shot sea_end
++100 end

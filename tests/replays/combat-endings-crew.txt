@@ -1,0 +1,125 @@
+# Combat ending: no crew left. ShowNoCrewEnding (0x5504C, "None of your crew are alive!") runs in RunAutoCombat's round
+# (p55EE9 line 554) when apprentices + sailors + soldiers (0xB8B02, 0xB8B0A, 0xB8B06) sum to less than 1 after AssignPlayerCrew.
+# It shows a DONE button (WaitForDoneButton at 136, 20) and then QuitToDos, so the run ends with the DOS exit.
+# The route and the chasing ship are those of combat-endings.txt, with these changes:
+#   - the ship's gold is 0 (not 3000). The round's sink test (gold over 2400) comes after the crew test, but a ship with
+#     gold 3000 would sink in the first round, and the combat would end as "Boat sunk!" before the crew is gone.
+#   - the ship's speed is 3.0 (not 1.0). Once the player's batteries are unmanned, the round's flee test (sub_512A8,
+#     then the loop before the boarding test) can end the combat with every ship withdrawing: the ship's speed plus a
+#     roll of 0 to 2 must be below the player's speed (0) plus a roll of 0 to 2, which 1.0 allows (1 in 9 a round).
+#     At 3.0 the ship's roll is 3 to 5, above the player's 0 to 2, so the flee test cannot pass.
+#   - one second after AUTO, inside the combat, the ship's eight batteries lose their guns (gunCount 0), and then the
+#     player's crew (0xB8B02, 0xB8B06, 0xB8B0A) is set to 0. The order matters. The enemy's fire calls
+#     ApplyPlayerShotDamage (p26534 line 793), which has the same "None of your crew" box and ReplaceLostShip(1), the
+#     bankruptcy path (lose.lbm), once the crew is 0. A first run without the gun change reached ReplaceLostShip(1) and
+#     the bankruptcy picture (ShowBankruptcyEnding 0x550C9), not ShowNoCrewEnding; which of the two tests ran first is
+#     what the gun change removes. With no guns the enemy's fire does nothing, so the next round reaches its own crew test.
+#   - the crew is not zeroed before AUTO: the sea frame (RunVoyage, p2FB93 line 989) tests the same sum and calls
+#     ReplaceLostShip(1) at the next sea frame. The sea does not run while RunAutoCombat does.
+# AUTO's first round runs at once (about 100 ms: "Boat sunk!" came 5 ms after the press in combat-endings), and the
+# rounds then repeat every 300 ms (`__delay_(300)` at the end of the loop). The next round's tests run on the new values
+# (the first run's box came 5 ms after its set).
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++3000 click 110 101     # Return to Port
++4000 click 200 175     # Enter Charthouse
++6000 click 39 183      # HIRE
++6000 click 17 33       # the candidate
++4000 click 127 104     # YES: Hire Helmsman?
++6000 shot hired
++3000 click 303 183     # DONE: back to the port
++3000 click 160 100     # open the port menu again
++6000 click 110 63      # Leave Port
++3000 shot sea_start
+# --- Combat without a ship: CANNON on the sea view (out of combat it enters combat when no ship is chasing) ---
++1000 click 245 194     # CANNON
++2000 shot combat_on    # the combat panel: AUTO at (210, 194)
+# --- The chasing ship (set lines at one time): the same as combat-endings.txt, except the gold ---
++0 set 0xAFD1C char 0                   # shipType 0: class 0, the ship is in use
++0 set 0xAFD53 char 1                   # useAltSpeedUnk: the chase flag (AUTO needs it)
++0 set 0xAFEE3 char 0                   # combatState: attacking
++0 set 0xAFEEB char 1                   # engagedUnk: the ship is engaged
++0 set 0xAFEED int 0x2EE                # engageTicksUnk
++0 set 0xAFD2B int 0x8140               # worldRow: 4 cells from the player (g_playerX 0x8040)
++0 set 0xAFD2F int 0x2200               # worldCol: the player column (g_playerY 0x2200)
++0 set 0xAFD33 int 0x814000             # worldRowFine = worldRow << 8
++0 set 0xAFD37 int 0x220000             # worldColFine = worldCol << 8
++0 set 0xAFEDF int 1077936128           # scaledSailSpeedUnk: float 3.0, the ship is faster than 1.5 x the player's speed (see the header: the flee test)
++0 set 0xB066C int 0                    # g_playerScaledSailSpeedUnk: float 0.0, the player's speed (CanShipBoardPlayer runs)
++0 set 0xAFD4B int 0x205                # mapX: sea row 517
++0 set 0xAFD4F int 136                  # mapY: sea column 136
++0 set 0xAFE76 int 0                    # savedSeaCellUnk: open sea, restored on leaving
++0 set 0xAFE47 char 0                   # ratingRowUnk: cannon range row 0
++0 set 0xAFEAF char 1                   # isSailingUnk
++0 set 0xAFE49 int 5                    # apprenticeCount
++0 set 0xAFE4D int 10                   # soldierCount
++0 set 0xAFE51 int 15                   # sailorCount
++0 set 0xAFEA9 int 0                    # smallArms: no boarding party, so CanShipBoardPlayer returns 0
++0 set 0xAFEBC int 30                   # crewCount
++0 set 0xAFEB0 int 0                    # gold: 0, so no round sinks the ship (the sink test is over 2400)
++0 set 0xAFE93 char 0                   # ammoType: round
++0 set 0xAFE94 int 30                   # roundAmmo
++0 set 0xAFE98 int 10                   # chainAmmo
++0 set 0xAFE9C int 10                   # grapeAmmo
++0 set 0xAFE6C char 8                   # baseSailSpeedUnk
++0 set 0xAFE6D char 8                   # sailSpeedUnk
++0 set 0xAFE6E char 8                   # altSailSpeedUnk
++0 set 0xAFE61 char 100                 # skillUnk
++0 set 0xAFE66 int 60                   # morale
++0 set 0xAFE62 int 100                  # health
++0 set 0xAFE48 char 2                   # levelUnk
++0 set 0xAFD58 int 100                  # hullMaxUnk
++0 set 0xAFEE4 char 1                   # canFireUnk
++0 set 0xAFEEA char 1                   # fireSideUnk
++0 set 0xAFEDB int -1                   # progressUnk: -1 unset
++0 set 0xAFDDF int 3                    # battery 0: gunCount
++0 set 0xAFDE3 int 0                    # battery 0: shotTypeUnk (cannon type 0)
++0 set 0xAFDEB char 1                   # battery 0: manned
++0 set 0xAFDEC int 3                    # battery 1: gunCount
++0 set 0xAFDF0 int 0                    # battery 1: shotTypeUnk (cannon type 0)
++0 set 0xAFDF8 char 1                   # battery 1: manned
++0 set 0xAFDF9 int 3                    # battery 2: gunCount
++0 set 0xAFDFD int 0                    # battery 2: shotTypeUnk (cannon type 0)
++0 set 0xAFE05 char 1                   # battery 2: manned
++0 set 0xAFE06 int 3                    # battery 3: gunCount
++0 set 0xAFE0A int 0                    # battery 3: shotTypeUnk (cannon type 0)
++0 set 0xAFE12 char 1                   # battery 3: manned
++0 set 0xAFE13 int 3                    # battery 4: gunCount
++0 set 0xAFE17 int 0                    # battery 4: shotTypeUnk (cannon type 0)
++0 set 0xAFE1F char 1                   # battery 4: manned
++0 set 0xAFE20 int 3                    # battery 5: gunCount
++0 set 0xAFE24 int 0                    # battery 5: shotTypeUnk (cannon type 0)
++0 set 0xAFE2C char 1                   # battery 5: manned
++0 set 0xAFE2D int 3                    # battery 6: gunCount
++0 set 0xAFE31 int 0                    # battery 6: shotTypeUnk (cannon type 0)
++0 set 0xAFE39 char 1                   # battery 6: manned
++0 set 0xAFE3A int 3                    # battery 7: gunCount
++0 set 0xAFE3E int 0                    # battery 7: shotTypeUnk (cannon type 0)
++0 set 0xAFE46 char 1                   # battery 7: manned
+# --- AUTO, then the guns go and the crew goes: the rounds go on (the ship lives), and the next round's crew test ends the run ---
++500 click 210 194      # AUTO: RunAutoCombat runs its first round at once
++500 shot round_1       # the combat screen with the ship, after the first round
++500 set 0xAFDDF int 0  # battery 0 of the ship: gunCount 0, so FireShipBatteryAtPlayer never fires (the first set of the group)
++0 set 0xAFDEC int 0    # battery 1: gunCount 0
++0 set 0xAFDF9 int 0    # battery 2: gunCount 0
++0 set 0xAFE06 int 0    # battery 3: gunCount 0
++0 set 0xAFE13 int 0    # battery 4: gunCount 0
++0 set 0xAFE20 int 0    # battery 5: gunCount 0
++0 set 0xAFE2D int 0    # battery 6: gunCount 0
++0 set 0xAFE3A int 0    # battery 7: gunCount 0
++0 set 0xB8B02 int 0    # apprentices 0 (g_player.apprenticeCount)
++0 set 0xB8B06 int 0    # soldiers 0 (g_player.soldierCount)
++0 set 0xB8B0A int 0    # sailors 0 (g_player.sailorCount): the next round's test sums to 0 and calls ShowNoCrewEnding
++3000 shot no_crew      # "None of your crew are alive!" with DONE at (136, 20)
++100 click 160 28       # DONE (box x 136 to 183, y 20 to 35): the click quits to DOS. No `end` line: the run ends with QuitToDos

@@ -1,0 +1,27 @@
+# Your own copies of the game and of the old compilers. They never belong in this repository.
+/original/
+/toolchain/
+
+# Everything that a build or a test makes.
+/build/
+/.venv/
+__pycache__/
+
+# Files of the game, programs and SoundFonts, in any folder.
+*.[Ee][Xx][Ee]
+*.[Ll][Bb][Mm]
+*.[Ff][Uu][Zz]
+*.[Vv][Oo][Cc]
+*.[Xx][Mm][Ii]
+*.[Pp][Aa][Ll]
+*.[Mm][Dd][Ii]
+*.[Dd][Ii][Gg]
+*.[Oo][Pp][Ll]
+*.[Aa][Dd]
+*.[Dd][Aa][Tt]
+*.[Bb][Aa][Kk]
+*.[Ss][Aa][Vv]
+*.[Rr][Aa][Ww]
+*.[Ii][Mm][Gg]
+*.[Ss][Ff]2
+*.[Ss][Ff]3

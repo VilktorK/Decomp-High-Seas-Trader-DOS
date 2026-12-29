@@ -1,0 +1,12 @@
+address,bytes,unit,behind_text
+0x96A9B,55,m7430F,Minimum DMA buffer size too large for VDM\n
+0x96AC2,2876,m7430F,Could not allocate memory for driver\n
+0x96ADA,6773,m7430F,.DIG driver required\n
+0x96AFE,696f,m7430F,Digital sound hardware not found\n
+0x96C5D,0a0d0a,m762A0,FORM
+0x96C65,202063,m762A0,CAT 
+0x96C6D,444c4c,m762A0,XMID
+0x96C8E,6c61,m762A0,Internal note queue overflow\n
+0x96CB6,6f75,m762A0,Could not allocate memory for driver\n
+0x96CCE,202a,m762A0,.MDI driver required\n
+0x96D19,002020,m762A0,Could not initialize instrument manager\n

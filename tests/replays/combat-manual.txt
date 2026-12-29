@@ -1,0 +1,97 @@
+# Sea combat fought by hand with the cannon, until a hit makes the enemy strike its colours (surrender).
+# The lines up to Leave Port are those of tests/replays/storm.txt: intro, a new English captain, the first port.
+# YES to "You do not have a helmsman" leaves with the sail down, so the ship stays where it is.
+#
+# Set lines, once the sea is on screen (the hit test and the surrender test are read from the code):
+# - The player is put on sea cell (300, 150): g_playerX 0x97366 = 300 * 64, the fine X 0x9736E = that << 8, the
+#   same for Y (0x9736A, 0x97372), and the last cell (0xB89D5, 0xB89D9) so no cell event runs. Heading 0 (0x97341).
+# - Two hostile ships in slots 0 and 1 (records 469 bytes from 0xAFD1C). Slot 0 is 3 cells in +y, slot 1
+#   3 cells in -y, both with shipType 0 (Fluyt, crewRequired 24, so the strike threshold is 12), chasing
+#   (useAltSpeedUnk 0xAFD53 = 1), with 8 sailors and 8 soldiers and no apprentices (threshold test: 0 + 2 * 16 = 32).
+#   Heading 0: the left batteries (key d, group 12) fire along heading + 90 degrees = 480 = +y (TRIG.DAT: 0, 255),
+#   the right batteries (key a, group 13) along heading - 90 = 1440 = -y. So one ship is on each beam.
+# - The ray hit test (SimulateShipEncounters with -1) passes a ship when its x and y are within a few units of a ray
+#   step. A hit calls ApplyShotDamage, which kills crew, and UpdateHostileShips strikes the colours once the crew
+#   weight is below half the class requirement: "They're striking their colors, captain!" then the plunder screen.
+# - The chasing ships would sail away at once (UpdateEngagedShip steers them off the beam), so their three condition
+#   values (+171, +175, +179 of the record) are 100 each: the sum 300 is above 296, and the ship does not move.
+# - Round shot is set to 400 (0xB8BA4), so no "Out of Round shot" message interrupts the volleys.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++8000 shot sea_start
+
+# --- The player and the two enemy ships, set at the same moment (the order of the lines is kept) ---
++0 set 0x97341 int 0
++0 set 0x97366 int 19200
++0 set 0x9736E int 4915200
++0 set 0x9736A int 9600
++0 set 0x97372 int 2457600
++0 set 0xB89D5 int 300
++0 set 0xB89D9 int 150
++0 set 0xB8BA4 int 400
++0 set 0xAFD1C char 0
++0 set 0xAFD2B int 19200
++0 set 0xAFD2F int 9792
++0 set 0xAFD4B int 300
++0 set 0xAFD4F int 153
++0 set 0xAFD53 char 1
++0 set 0xAFE49 int 0
++0 set 0xAFE4D int 8
++0 set 0xAFE51 int 8
++0 set 0xAFEF1 char 0
++0 set 0xAFF00 int 19200
++0 set 0xAFF04 int 9408
++0 set 0xAFF20 int 300
++0 set 0xAFF24 int 147
++0 set 0xAFF28 char 1
++0 set 0xB001E int 0
++0 set 0xB0022 int 8
++0 set 0xB0026 int 8
+# Condition sums above 296 make UpdateEngagedShip return before it moves a ship (0xAFDC7, 0xAFDCB, 0xAFDCF = 100 each):
++0 set 0xafdc7 int 100
++0 set 0xafdcb int 100
++0 set 0xafdcf int 100
++0 set 0xaff9c int 100
++0 set 0xaffa0 int 100
++0 set 0xaffa4 int 100
++500 shot placed
++300 click 160 38      # DONE: the gunports warning ("The approaching ship has just opened it's gunports!") waits for it
++400 key d             # the left batteries at the ship to the south (+y)
++200 key a             # the right batteries at the ship to the north (-y)
++1000 shot volley_1
++1500 key d
++1500 key a
++1000 shot volley_2
++1500 key d
++1500 key a
++1000 shot volley_3
++1500 key d
++1500 key a
++1000 shot volley_4
++1500 key d
++1500 key a
++1000 shot volley_5
++1500 key d
++1500 key a
++1000 shot volley_6
++1500 key d
++1500 key a
++1000 shot volley_7
++500 click 160 28      # DONE (box x 136 to 184, y 20 to 36): "They're striking their colors, captain!"; the plunder screen follows
++1500 shot struck
++2000 shot plunder
++100 end

@@ -1,0 +1,63 @@
+# A ship lost in December: ReplaceLostShip (0x55613) lets months pass, then RunVoyage runs UpdateTurn and takes one
+# from g_month (0x2FBF2). December wraps to 0 first, so the month becomes 255 and no month name is set: the date box shows
+# "01651". The run is tests/replays/losing.txt with money in the banks and the month set to June (six months pass).
+# See month-255.md.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++500 click 177 157      # the sail goes up (the wind gauge)
++3000 shot sail_up
+# The sea, with DONE on the sea view (160, 38) every 10 s: the gunports warning comes in one of these passes.
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++100 shot turn_1        # the captain's message "we'll run aground!" is up (it waits for DONE)
++10000 click 160 38     # DONE
++5000 shot combat_a     # the combat panel: SURRENDER (top of the minimap), AUTO, CANNON; the chasing ship is on the horizon
+# SURRENDER: the box x 215 to 255, y 128 to 138 (the button at the top of the minimap).
++0 set 0xB07C2 int 9000
++0 set 0xB07C7 int 9000
++0 set 0xB07CC int 9000
++0 set 0xB07D1 int 9000
++0 set 0xB07D6 int 9000
++0 set 0xB07DB int 9000
++0 set g_month char 5
++100 click 235 133
++3000 shot passenger
++100 click 160 180
++8000 shot port2
++100 key space
++3000 shot port2b
++0 set g_player.shipType char 2
++0 set g_player.sailorCount int 50
++100 click 160 100
++4000 shot menu2
++100 click 110 63
++6000 shot leaving2
++100 click 120 48
++4000 shot sea2
++1000 click 160 47
++4000 shot sea3
++300 set g_turnTicks int 4999
++3000 shot sea4
++100 click 160 78
++3000 shot sea5
++3000 shot sea6
++100 end

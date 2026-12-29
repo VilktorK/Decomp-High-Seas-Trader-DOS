@@ -1,0 +1,178 @@
+# No water at sea in a turn without events: UpdateCrewTurn (0x5F389) takes 10 to 15 percent of a crew count that it has not
+# set yet. Here it reads 45, which RollEventSlot (0x1300F) left: five times slot 9, the only event that ended in this turn
+# and got no successor. The run is tests/replays/no-water.txt up to that turn. See no-water.md.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 108 101      # Return to Port
++3000 shot back
+
+# --- Liverpool: the owed wages (150) and the tax (200) are more than the gold (100); the rations stocks are raised ---
++100 set g_player.wagesOwed int 150
++100 set g_player.taxOwed int 200
++100 set g_player.gold int 100
++100 set g_player.water int 0
++100 set g_player.meat int 100000
++100 set g_player.rum int 100000
++100 set g_player.fruitStock int 100000
++1500 click 160 100     # the port menu
++4000 shot menu_due
++1500 click 110 63      # Leave Port: the owed wages are asked first
++3000 shot owed_prompt
++1500 click 172 48      # NO: stay in port; the wages stay owed (the same click answers the helmsman question)
++3000 shot owed_no      # the tax collector: "You cannot leave port until you have raised sufficient funds"
++1500 click 160 58      # DONE of the tax collector
++3000 shot tax_blocked
++100 move 300 120       # the pointer off the DONE box
+
+# --- Gold 1000 covers both now: the owed wages are paid on leaving, then the helmsman question, then the tax ---
++1500 set g_player.gold int 1000
++100 click 160 100     # the port menu
++4000 shot menu_paid
++1500 click 110 63     # Leave Port
++3000 shot owed_paid_port
++1500 click 224 28     # DONE: "Now that you can afford them"
++3000 shot helmsman_again
++1500 click 124 48     # YES to the helmsman question
++3000 shot tax_paid_prompt
++1500 click 160 58     # DONE: the collector withdraws the tax and the ship sails
++5000 shot sea_start
++100 move 300 120
+
+# --- The Crew Log at sea (the crew and their wage rates), then back to the sea ---
++1500 click 210 194    # CABIN (out of combat)
++4000 shot cabin_sea
++1500 click 130 85     # View Logs
++4000 shot logs_menu
++1500 click 104 82     # Crew Log
++5000 shot crew_log
++1500 click 160 191    # DONE: back to the log menu
++4000 shot logs_back1
++1500 click 165 190    # a click on the cabin area: leave the log menu
++3000 shot cabin_back
++1500 click 20 80      # Exit Cabin: back to the sea
++4000 shot sea_1
++100 move 300 120
+
+# --- Turn 1: gold (630 after the port) covers the month's wages: no warning ---
++100 set g_turnTicks int 4999
++2000 shot turn1_paid
++4000 shot after1
+
+# --- Turn 2: no gold: the wages are owed and "Nervously, you announce..." shows; morale down 5 ---
++1000 set g_player.gold int 0
++100 set g_turnTicks int 4999
++2000 shot turn2_unpaid
++1500 click 160 78     # DONE of the warning (the pointer stays on it until the shot)
++3000 shot after2
++100 move 300 120
+
+# --- Turn 3: still no gold: the same warning; the owed wage is set again, not added to ---
++1000 set g_turnTicks int 4999
++2000 shot turn3_unpaid
++1500 click 160 78     # DONE of the warning
++3000 shot after3
++100 move 300 120
+
+# --- Turn 4: gold 500 covers this month's wages and the owed wages: "Now that you can afford them" ---
++1000 set g_player.gold int 500
++100 set g_turnTicks int 4999
++2000 shot turn4_owed_paid
++1500 click 224 28     # DONE
++3000 shot after4
++100 move 300 120
+
+# --- Year's end: g_month 11 makes the next turn the 12th. Passenger income 2000 (0x99620) makes this year's net
+#     positive, so AssessMonthlyTax adds the tax to g_player.taxOwed; then RollYearLedger starts the next year ---
++1000 set g_month char 11
++100 set 0x99620 int 2000
++100 set g_turnTicks int 4999
++2000 shot year_end
+
+# --- The Records Log: last year's ledger (the Wages row) ---
++1500 click 210 194    # CABIN
++4000 shot cabin_sea2
++1500 click 130 85     # View Logs
++4000 shot logs_menu2
++1500 click 104 98     # Records Log
++5000 shot records_ledger
++1500 click 160 191    # DONE: back to the log menu
++4000 shot logs_back2
++1500 click 165 190    # a click on the cabin area: leave the log menu
++3000 shot cabin_back2
++1500 click 20 80      # Exit Cabin
++4000 shot sea_end
++100 end
+
+# --- The twelve events just before the turn, and the random seed ---
+160200 set 0xb0590 char 0     # event 0: kind, countdown, port, two goods
+160200 set 0xb0591 char 9
+160200 set 0xb0592 char 18
+160200 set 0xb0593 char 0
+160200 set 0xb0594 char -1
+160200 set 0xb0595 char 0     # event 1: kind, countdown, port, two goods
+160200 set 0xb0596 char 9
+160200 set 0xb0597 char 20
+160200 set 0xb0598 char 0
+160200 set 0xb0599 char -1
+160200 set 0xb059a char 0     # event 2: kind, countdown, port, two goods
+160200 set 0xb059b char 9
+160200 set 0xb059c char 61
+160200 set 0xb059d char 0
+160200 set 0xb059e char -1
+160200 set 0xb059f char 0     # event 3: kind, countdown, port, two goods
+160200 set 0xb05a0 char 9
+160200 set 0xb05a1 char 12
+160200 set 0xb05a2 char 0
+160200 set 0xb05a3 char -1
+160200 set 0xb05a4 char 0     # event 4: kind, countdown, port, two goods
+160200 set 0xb05a5 char 9
+160200 set 0xb05a6 char 34
+160200 set 0xb05a7 char 0
+160200 set 0xb05a8 char -1
+160200 set 0xb05a9 char 0     # event 5: kind, countdown, port, two goods
+160200 set 0xb05aa char 9
+160200 set 0xb05ab char 56
+160200 set 0xb05ac char 0
+160200 set 0xb05ad char -1
+160200 set 0xb05ae char 0     # event 6: kind, countdown, port, two goods
+160200 set 0xb05af char 9
+160200 set 0xb05b0 char 43
+160200 set 0xb05b1 char 0
+160200 set 0xb05b2 char -1
+160200 set 0xb05b3 char 0     # event 7: kind, countdown, port, two goods
+160200 set 0xb05b4 char 9
+160200 set 0xb05b5 char 40
+160200 set 0xb05b6 char 0
+160200 set 0xb05b7 char -1
+160200 set 0xb05b8 char 0     # event 8: kind, countdown, port, two goods
+160200 set 0xb05b9 char 9
+160200 set 0xb05ba char 13
+160200 set 0xb05bb char 0
+160200 set 0xb05bc char -1
+160200 set 0xb05bd char 0     # event 9: kind, countdown, port, two goods
+160200 set 0xb05be char 1
+160200 set 0xb05bf char 11
+160200 set 0xb05c0 char 0
+160200 set 0xb05c1 char -1
+160200 set 0xb05c2 char 0     # event 10: kind, countdown, port, two goods
+160200 set 0xb05c3 char 9
+160200 set 0xb05c4 char 60
+160200 set 0xb05c5 char 0
+160200 set 0xb05c6 char -1
+160200 set 0xb05c7 char 0     # event 11: kind, countdown, port, two goods
+160200 set 0xb05c8 char 9
+160200 set 0xb05c9 char 61
+160200 set 0xb05ca char 0
+160200 set 0xb05cb char -1
+160200 set 0x97A7C int 845589051

@@ -1,0 +1,133 @@
+# Voyage messages: the warnings of the crew and the first mate, the uncharted-waters and short-crew warnings of a leg,
+# and the helm click (PlayCurrentSound). See voyage-messages.md.
+#  1. At the first turn at sea (sail down, so no leg runs): the rum stock is 0, the rum level falls to 0, and
+#     ShowCurrentRationsMessage shows; the morale then falls to 18 and ShowCrewComplaintMessage shows.
+#  2. The 2500 sea roll with morale 10: a miss shows ShowMutinyMessage (9 per cent of rolls are a mutiny; the replay
+#     is deterministic, so the run shows which).
+#  3. The helm box (click 110 160) calls PlayCurrentSound(0x10); sound is off, so the body returns.
+#  4. A leg with no owned chart (the 20 chart levels at 0xB8BB0 are zero): at a chart check CheckUnchartedEventUnk
+#     sets event 0x6A and WarnUnchartedWaters waits on DONE.
+#  5. A leg with the crew at zero (apprentices, soldiers and sailors set to 0): event 0x6B at the first step, and
+#     WarnShortCrewForSails waits on DONE.
+# The start is sailing.txt's (intro, new English captain, the first port, a helmsman, Leave Port, the sea).
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # open the port menu
++6000 shot menu
+
+# --- Close the menu and hire a helmsman (Leave Port asks for one) ---
++3000 click 110 101     # Return to Port: close the menu
++4000 click 200 175     # Enter Charthouse
++6000 click 39 183      # HIRE: the helmsman list
++6000 click 17 33       # the candidate's checkbox
++4000 click 127 104     # YES: Hire Helmsman?
++6000 shot hired
++3000 click 303 183     # DONE: back to the port
++100 set 0x97398 char 3 # no hostile ship spawns while the counter says three ships are active
+
+# --- Leave the port for the sea ---
++3000 click 160 100     # open the port menu again
++6000 click 110 63      # Leave Port: the ship goes to sea
++200 set 0x97398 char 3
++3000 shot sea_start
+
+# --- 1. The first turn at sea (sail down, so the messages show at once). The rum stock is 0: ClampRationLevels lowers
+#     the rum level (2 to 0), and ShowCurrentRationsMessage waits on DONE at (200, 20). The rum level then costs 2 morale,
+#     so morale 20 becomes 18, which is in 11 to 26: ShowCrewComplaintMessage waits on DONE at (200, 40). ---
++1000 set g_player.rum int 0
++0 set g_player.morale int 20
++0 set g_turnTicks int 4999      # the next sea frame is the turn (5000)
++1500 shot rations
++1000 click 224 27              # DONE of the rations warning
++1500 shot complaint
++1000 click 224 47              # DONE of the complaint
+
+# --- 2. The 2500 roll with morale 10: the mutiny chance is 10 x (11 - 10) = 10 per cent, so a miss (the usual result)
+#     shows ShowMutinyMessage, DONE at (200, 50). Morale goes back to 20 for the legs (the uncharted check lowers it). ---
++3000 set g_player.morale int 10
++0 set g_turnTicks int 2499     # the next sea frame is the 2500 roll
++1500 shot mutiny
++1000 click 224 57             # DONE of the mutiny warning
++1000 set g_player.morale int 20
+
+# --- 3. The helm box (x 99 to 122, y 135 to 181): PlayCurrentSound(0x10). Sound is off, so the body returns. ---
++1000 click 110 160
++1500 shot helm
+
+# --- The cabin, its charts (BrowseCharts), and the course: the ship is set on the open sea west of Liverpool (509, 134),
+#     as in sailing.txt. Two waypoints, as in sailing.txt. ---
++1000 click 210 194     # CABIN
++4000 shot cabin
++1000 click 25 180      # the charts: BrowseCharts
++5000 shot charts
++1000 set 0x97366 int 32608          # g_playerX: cell 509, centre (1/64 cell)
++100 set 0x9736E int 8347648         # g_playerFineX = g_playerX << 8
++100 set 0x9736A int 8608            # g_playerY: cell 134, centre
++100 set 0x97372 int 2203648         # g_playerFineY = g_playerY << 8
++1000 click 242 184     # COURSE: PlotCourse
++4000 shot course
++1000 click 94 81       # waypoint 1: cell (505, 132), open sea
++1000 click 96 80       # waypoint 2: cell (507, 131), shallows
++2000 shot waypoints
+
+# --- 4. Uncharted waters: the 20 chart levels (g_player.chartLevel, int[20] at 0xB8BB0) are zero, so no owned chart covers the
+#     cell. CheckUnchartedEventUnk, at the first chart check of the leg (25 to 74 steps), sets event 0x6A, and the leg stops
+#     at WarnUnchartedWaters (DONE at (136, 40), click 160 47; as in hailing.txt). ---
++500 set 0xB8BB0 int 0
++0 set 0xB8BB4 int 0
++0 set 0xB8BB8 int 0
++0 set 0xB8BBC int 0
++0 set 0xB8BC0 int 0
++0 set 0xB8BC4 int 0
++0 set 0xB8BC8 int 0
++0 set 0xB8BCC int 0
++0 set 0xB8BD0 int 0
++0 set 0xB8BD4 int 0
++0 set 0xB8BD8 int 0
++0 set 0xB8BDC int 0
++0 set 0xB8BE0 int 0
++0 set 0xB8BE4 int 0
++0 set 0xB8BE8 int 0
++0 set 0xB8BEC int 0
++0 set 0xB8BF0 int 0
++0 set 0xB8BF4 int 0
++0 set 0xB8BF8 int 0
++0 set 0xB8BFC int 0
++1000 click 258 104     # FIRST MATE: the ship sails the course
++3000 shot first_mate
++1000 click 300 184     # DONE of the charts: back to the cabin
++2000 shot cabin_again
++2000 click 20 30       # leave the cabin: the sea view, the leg runs
++6000 shot uncharted_a  # WarnUnchartedWaters: the leg stops at its first chart check, and the message waits on DONE
++4000 shot uncharted_b
++4000 click 160 47     # DONE of WarnUnchartedWaters (box x 137 to 182, y 41 to 54)
+
+# --- 5. Short crew: apprentices (0xB8B02), soldiers (0xB8B06) and sailors (0xB8B0A) are set to 0. The first step of the
+#     next leg is then below the sail crew, so event 0x6B: WarnShortCrewForSails, DONE at (136, 30), click 160 37. ---
++1000 click 160 28     # DONE of any sea message that may wait (the drift may stop the ship)
++1000 click 210 194    # CABIN
++4000 shot cabin_2
++1000 click 25 180     # the charts
++4000 shot charts_2
++1000 set 0xB8B02 int 0
++0 set 0xB8B06 int 0
++0 set 0xB8B0A int 0
++1000 click 258 104    # FIRST MATE: the route goes on
++2000 click 300 184    # DONE of the charts
++2000 click 20 30      # leave the cabin: the leg runs, and its first step raises event 0x6B
++3000 shot short_crew  # WarnShortCrewForSails: "We don't have enough crew to raise full sails", waiting on DONE
+# One sailor is set while the message waits. Without it, the sea loop (RunVoyage) shows "None of your crew are alive!"
+# at once after DONE, and ReplaceLostShip sets a new crew. The crew was not read before the zeroing, so the count is not restored.
++1000 set 0xB8B0A int 1
++500 click 160 37      # DONE of WarnShortCrewForSails (box x 137 to 182, y 31 to 44)
++3000 shot sea_end
++100 end

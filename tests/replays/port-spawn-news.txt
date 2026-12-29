@@ -1,0 +1,35 @@
+# Port, the Dockmaster news: from the port menu, Go to Cabin; while the cabin is shown, g_inPortUnk (0xB8EDF) is set to 0
+# and one nation relation is changed (Holland and England: peace 2 to war 1). Exit Cabin returns RunVoyage to RunPortScreen
+# (p2FB93.c, the loop after RunCabinScreen calls RunPortScreen(idx) again), and its gate `if (!g_inPortUnk)
+# RunDockmasterNews();` (p2306F.c) runs the news: DrawNewsPage shows the page, DONE closes it.
+# The start is that of start.txt: a new English captain (Drake), the first port, the port menu open.
+# The sea is not used (see port-spawn-news.md for the ray that did not hit the port).
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # open the port menu
++6000 shot menu
+
+# --- Go to Cabin (menu x 103 to 117, y 75 to 89): RunPortScreen returns with g_departurePortUnk set, and RunVoyage shows the cabin ---
++100 click 110 82
++6000 shot cabin
+
+# --- In the cabin: the flag is 0 (as at sea) and the Holland-England relation changes from 2 to 1 ---
++100 set 0xB8EDF char 0      # g_inPortUnk: 0, so the news gate of RunPortScreen is open on the re-entry
++100 set 0xB04DD char 2      # g_lastNationRelation[0][1] (row 0 Holland, column 1 England): peace
++100 set 0xB04AD char 1      # g_nationRelation[0][1]: war
+
+# --- Exit Cabin (left strip x 1 to 45, y 22 to 134): RunPortScreen runs again with the flag 0: the news ---
++1000 click 20 80
++3000 shot news         # "Minor hostilities between England and" / "Holland have erupted into war!" with PREV, NEXT, DONE
++1000 click 206 81      # DONE of the news (box x 182 to 230, y 73 to 89)
++4000 shot news_done    # back in the port
++100 end

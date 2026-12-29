@@ -1,0 +1,105 @@
+# The tavern of Liverpool: enter it from the port and watch its animation, talk to the passenger (NO), open the
+# bartender's menu, read the gossip ("Everything's quiet, Captain.", then the news that timed set lines put in the
+# event slots and port records: one event, then 24 entries on three pages), try SPEND MONEY (NO, then YES), leave the
+# bartender with DONE, and leave the tavern. The lines up to the port are tests/replays/start.txt: intro, a new game
+# as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # the checkbox of Return to Port: back to the port
++3000 shot back
++1500 click 40 80       # Tavern
++4000 shot tavern
++3000 shot tavern_later
++3000 shot tavern_later2
+# The passenger on the left (x 1 to 50, y 54 to 196): a cargo offer. NO (236 113) leaves the slot offered.
++1500 click 30 120      # the passenger talks
++4000 shot passenger
++1500 click 236 113     # NO
++3000 shot passenger_no
+# The bartender (x 69 to 101, y 73 to 104): "What'll it be, captain?" with GOSSIP (140 80), SPEND MONEY (140 96), DONE (140 112).
++1500 click 85 88       # Approach bartender
++4000 shot bartender
++1500 click 140 80      # GOSSIP: the gossip screen with its DONE at (160 28)
++4000 shot gossip
++1500 click 160 28      # DONE of "Everything's quiet, Captain."
++3000 shot gossip_done
+# The news. ShowGossipScreen reads the 12 event slots (g_eventSlots, 0xB0590, 5 bytes each: eventKind, countdown, port
+# (a region 0-7 for kinds 1-4), eventType, secondEventType 0xFF for none) and each port's nation (sizeUnk, the int at
+# 0xB0814 + 519 * port + 65) and size (sizeLevelUnk, the int at + 69) against the saved copies (the bytes at + 518 and
+# + 517). Nothing in port clears them, so the lines below set them before GOSSIP. An int set writes its bytes in order,
+# so 0x0E000301 is eventKind 1, countdown 3, port 0, eventType 14 (Tobacco). Kinds: 1 storm, 2 locusts, 3 disease,
+# 4 good harvest, 5 pirates raid a port, 6 a port under attack. Goods: 0 Coffee, 2 Sugar, 3 Tea, 5 Cotton, 10 Silk, 11 Spices,
+# 14 Tobacco. Regions: 0 North America, 1 West Indies, 2 Mediterranean, 3 Far East, 4 Africa.
+# One event is two lines and a blank: 2 entries, so the gossip plays d02.raw (1 to 4 entries).
++1500 set 0xB0590 int 0x0E000301   # slot 0: a storm over North America affects Tobacco
++100 set 0xB0594 char 0xFF         # no second type
++1000 click 140 80                 # GOSSIP: "Storms in North America affect Tobacco."
++4000 shot news_one
++1500 click 160 177                # DONE of the news (x 137 to 183, y 170 to 184)
++3000 shot news_one_done
+# Eight more events and three port changes: 24 entries on three pages (d03.raw, PREV and NEXT).
++1500 set 0xB0595 int 0x02010402   # slot 1: locusts in the West Indies affect Sugar
++100 set 0xB0599 char 0xFF
++100 set 0xB059A int 0x00040503    # slot 2: disease in Africa affects Coffee ...
++100 set 0xB059E char 5            # ... and Cotton
++100 set 0xB059F int 0x03030304    # slot 3: a good harvest of Tea in the Far East
++100 set 0xB05A3 char 0xFF
++100 set 0xB05A4 int 0x63010305    # slot 4: pirates raid Boston (port 1); eventType 0x63 is none for kinds 5 and 6
++100 set 0xB05A8 char 0xFF
++100 set 0xB05A9 int 0x63090406    # slot 5: Guadeloupe (port 9) is under attack
++100 set 0xB05AD char 0xFF
++100 set 0xB05AE int 0x0A020601    # slot 6: a storm in the Mediterranean affects Silk ...
++100 set 0xB05B2 char 11           # ... and Spices
++100 set 0xB05B3 int 0x0D040202    # slot 7: locusts in Africa affect Opium ...
++100 set 0xB05B7 char 1            # ... and Grain
++100 set 0xB05B8 int 0x0E020603    # slot 8: disease in the Mediterranean affects Tobacco (no second type)
++100 set 0xB05BC char 0xFF
+# Port changes. New York (port 2): its nation now French (1) against the saved English (3). Marseilles (port 26) grows
+# from a saved size level of 5 to 8 (City). Lisbon (port 27) declines from 4 to 2 (Settlement).
++100 set 0xB0C63 int 1             # New York, sizeUnk (nation): 1, French
++100 set 0xB0E28 char 3            # New York, saved nation: 3, English
++100 set 0xB3ECF char 5            # Marseilles, saved size level: 5
++100 set 0xB3D0F int 8             # Marseilles, sizeLevelUnk: 8, City
++100 set 0xB40D6 char 4            # Lisbon, saved size level: 4
++100 set 0xB3F16 int 2             # Lisbon, sizeLevelUnk: 2, Settlement
++1500 click 140 80                 # GOSSIP: the first page of the 24 entries
++5000 shot news_page1
++1500 click 208 177                # NEXT (x 185 to 231, y 170 to 184): the entries from the eleventh
++3000 shot news_page2
++1500 click 208 177                # NEXT again: the last four entries, and no NEXT button
++3000 shot news_page3
++1500 click 112 177                # PREV (x 89 to 135, y 170 to 184)
++3000 shot news_page2_again
++1500 click 112 177                # PREV: the first page again
++3000 shot news_page1_again
++1500 click 160 177                # DONE of the news
++3000 shot news_done
++1500 click 85 88       # the bartender again
++3000 shot bartender2
++1500 click 140 96      # SPEND MONEY: "Entertaining the crew will cost 250 gold. Accept?"
++4000 shot spend
++1500 click 178 105     # NO (x 155 to 202, y 98 to 113): nothing paid, back to the bartender
++3000 shot spend_no
++1500 click 140 96      # SPEND MONEY again
++4000 shot spend2
++1500 click 125 105     # YES (x 105 to 152): 250 gold paid, morale up, the crew disperse
++3000 shot spend_yes
++1500 click 160 42      # DONE of the crew's message (x 137 to 183, y 36 to 50)
++3000 shot spend_done
++1500 click 140 112     # DONE of the bartender's menu
++3000 shot bartender_done
+# Leave Tavern (x 171 to 184, y 71 to 93: above the estate box that starts at y 94).
++1500 click 177 80
++4000 shot left
++100 end

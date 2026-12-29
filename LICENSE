@@ -1,3 +1,43 @@
+What this license covers
+========================
+
+The MIT License at the end of this file covers the original work of this
+project:
+
+  * the build files, the documents and data tables of the project
+  * mods/, without the fonts
+  * src/platform/, without the parts named below
+  * tests/ and tools/, without the parts named below
+
+It does NOT cover the following parts. They were reconstructed or translated
+from the program files of the original game, and nobody has given a license for
+them. All rights in the original stay with its owners.
+
+  * src/game/, src/library/, src/include/ and src/miles/: the game, its graphics
+    library and the Miles Sound System, reconstructed from HST.EXE
+  * src/sound/, src/platform/port/miles_* and docs/translation/: translated from
+    the mixer of the Miles Sound System and its music driver SBPRO2.MDI
+  * src/platform/runtime/, and HstQsort in src/platform/port/libc.c: written
+    after the disassembly of the Watcom runtime library in HST.EXE
+  * tests/pilot/*.c and tests/miles/api.c: reconstructed functions of HST.EXE
+  * the names, texts, values and code bytes of the original that
+    src/platform/port/globals.c, mods/text/painted.c, data/, docs/, tests/ and
+    tools/ quote
+
+These parts have licenses of their own, which stand beside them:
+
+  * third_party/imgui/           Dear ImGui       MIT License
+  * third_party/nuked-opl3/      Nuked-OPL3       GNU LGPL 2.1
+  * third_party/tinysoundfont/   TinySoundFont    MIT License
+  * mods/core/fonts/             Fira Sans Condensed   SIL Open Font License 1.1
+  * mods/text/fonts/             Kotta One             SIL Open Font License 1.1
+
+No file of the original game is in this repository. To play or to build the DOS
+program you need your own copy. This project is not affiliated with, or endorsed
+by, the owners of High Seas Trader, the Miles Sound System or Watcom C/C++.
+
+========================================================================
+
 MIT License
 
 Copyright (c) 2026 VilktorK

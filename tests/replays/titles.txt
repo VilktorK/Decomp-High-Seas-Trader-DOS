@@ -1,0 +1,63 @@
+# The captain's titles and guild ratings, from the cabin. First a new captain, Drake (a Peddler, rank 0): View Titles
+# (the medals screen, with none yet) and Guild Ratings. Then Game Options, Restart Game and YES back to the title menu,
+# and a new game with the captain name Gman, which the game's name cheat (ApplyCaptainNameCheat) makes rank 2, a
+# Tradesman with two medals: View Titles and Guild Ratings again.
+# The lines up to the port menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
+# Go to Cabin (menu box x 103 to 117, y 75 to 89)
++100 click 110 82
++6000 shot cabin
+# View Titles (x 131 to 154, y 53 to 72). The screen stays until the next click, anywhere on it.
++1500 click 140 62
++3000 shot titles
++1500 click 140 62      # "Click to Exit"
++3000 shot titles_closed
+# Guild Ratings (x 77 to 120, y 38 to 73)
++1500 click 100 55
++3000 shot ratings
++1500 click 100 55      # "Click to Exit"
++3000 shot ratings_closed
+# Game Options (cabin x 170 to 201, y 55 to 93), then Restart Game (x 185 to 199, y 78 to 92): "Are you sure?" with
+# YES (x 112 to 159, y 31 to 45) back to the title menu
++1500 click 185 70
++3000 shot options
++1500 click 192 85
++3000 shot restart_prompt
++1500 click 136 38
++6000 shot title_again
+# A new captain named Gman: the cheat makes the rank 2 and the gold 50000, the same intro lines as Drake
++1500 click 222 83      # Start a New Game
++4000 type Gman
++1000 key enter
++3000 shot name_gman
++100 click 240 89       # English
++3000 type Hind
++1000 key enter
++6000 shot port_gman
++100 key space
++6000 shot moved_gman
++100 click 160 100      # the port menu
++6000 shot menu_gman
++100 click 110 82       # Go to Cabin
++6000 shot cabin_gman
++1500 click 140 62      # View Titles: two medals
++3000 shot titles_gman
++1500 click 140 62      # "Click to Exit"
++3000 shot titles_gman_closed
++1500 click 100 55      # Guild Ratings: Tradesman
++3000 shot ratings_gman
++1500 click 100 55      # "Click to Exit"
++3000 shot ratings_gman_closed
++100 end

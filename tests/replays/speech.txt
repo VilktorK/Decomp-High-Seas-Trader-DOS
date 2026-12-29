@@ -1,0 +1,29 @@
+# The spoken lines: PlayDigiClip (0x66DDC) streams rawdigi\<line>.raw while a question is on the screen (StartSoundStream,
+# LoadSoundStreamBuffer). The copy of the game that this project uses lacks these files, so two other sounds of the game
+# stand in for them. It is a test only with --sound. See speech.md.
+file rawdigi/pv38.raw ../../original/CROWDMX.VOC
+file rawdigi/pv01.raw ../../original/HRTYCHR.VOC
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 click 240 89      # English: the names of the spoken lines start with p
++3000 type Hind         # the ship's name
++1000 key enter
++6000 key space
++3000 click 160 100     # the port menu
++6000 click 110 63      # Leave Port: "You do not have a helmsman", spoken
++3000 shot helmsman     # the line is over after 0.9 s
++100 click 172 48       # NO
++6000 click 160 100     # the port menu
++4000 click 110 63      # Leave Port
++400 click 172 48       # NO while the line is still spoken: CloseSoundStream ends it
++100 set g_player.wagesOwed int 10
++6000 click 160 100
++4000 click 110 63      # Leave Port: "Now that you can afford them", spoken
++200 shot wages
++2000 click 224 28      # DONE
++3000 shot helmsman_again
++100 click 124 48       # YES: to sea
++8000 shot sea
++100 end

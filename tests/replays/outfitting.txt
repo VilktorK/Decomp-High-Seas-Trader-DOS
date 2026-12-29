@@ -1,0 +1,93 @@
+# Outfitting: the port, Dock, OUTFIT (the SUPPLIES screen): rations, materials, the ammunition page (BUY), then the
+# outfit screen (CANNON/REPAIR): a cannon battery (sell one, buy one), the SUPPLIES tab back, DONE, DONE at the dock.
+# The lines up to the port are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+# A move alone did not change the mouse position the game reads here (hovering a section picked nothing; a press did),
+# so each place is a click (move, press 100 ms later, release 200 ms after that) or a tap (move, down 100 ms, up 50 ms).
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # the checkbox of Return to Port: back to the port
++3000 shot back
++1500 click 240 105     # Dock: the Which dock? menu
++4000 shot dock
++1500 click 216 65      # OUTFIT: the SUPPLIES screen, the RATIONS page
++6000 shot supplies
+# Rations: Water, Meat, Fruit and Rum rows. The sell (-) box is x 121 to 137, the buy (+) box x 137 to 153; the rows are
+# at y 94, 125, 156 and 184. One tap moves 500 units; the cost is ceil of 10, 30, 50 or 100 times the price factor.
++1500 move 129 94       # tap: sell 500 Water (the stock is 200, so the sale is refused)
++100 down
++50 up
++1500 shot water_refused
++1500 move 145 94       # tap: buy 500 Water
++100 down
++50 up
++1500 shot water_bought
++1500 move 145 125      # tap: buy 500 Meat
++100 down
++50 up
++1500 move 145 156      # tap: buy 500 Fruit
++100 down
++50 up
++1500 move 145 184      # tap: buy 500 Rum
++100 down
++50 up
++1500 shot rations_bought
+# Materials: Sailcloth, Planks and Small arms, 10 units a tap; the BUY box opens the ammunition page.
++1500 click 269 187     # MATERIALS page
++3000 shot materials
++1500 move 145 94       # tap: buy 10 Sailcloth
++100 down
++50 up
++1500 move 145 125      # tap: buy 10 Planks
++100 down
++50 up
++1500 move 145 156      # tap: buy 10 Small arms
++100 down
++50 up
++1500 shot materials_bought
++1500 click 137 184     # BUY: the ammunition page (Round, Chain, Grape; the > buys 50, the < sells 50)
++3000 shot ammo
++1500 move 295 83       # tap: buy 50 Round shot
++100 down
++50 up
++1500 move 295 109      # tap: buy 50 Chain shot
++100 down
++50 up
++1500 move 295 135      # tap: buy 50 Grape shot
++100 down
++50 up
++1500 shot ammo_bought
++1500 move 279 83      # tap: sell 50 Round shot
++100 down
++50 up
++1500 shot ammo_sold
++1500 click 240 154    # DONE: back to the supplies page
++4000 shot supplies_again
+# The outfit screen. No section may be picked when a cannon battery is clicked: the battery's menu opens on the press.
++1500 click 6 66       # CANNON/REPAIR: the outfit screen
++5000 shot outfit
++1500 click 289 63     # cannon battery 0 (right column, top): "Cannons in starboard bank one: 1/1" (max 1 a battery)
++4000 shot battery
++1500 click 123 135    # sell the Saker (the < of the second row, left column): the battery is empty
++3000 shot saker_sold
++1500 click 139 109    # buy a Swivel Gun (the > of the first row, left column)
++3000 shot swivel_bought
++1500 click 158 183    # DONE of the battery menu: back to the outfit screen
++4000 shot outfit_again
++1500 click 95 66      # SUPPLIES tab of the outfit screen: back to the supplies page
++4000 shot supplies_back
++1500 click 147 68     # DONE of the supplies page: the outfit is left, back to the Which dock? menu
++4000 shot dock_again
++1500 click 267 65     # DONE of the dock menu: back to the port
++4000 shot left
++100 end

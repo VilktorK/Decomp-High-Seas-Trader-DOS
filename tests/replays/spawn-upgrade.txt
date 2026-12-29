@@ -1,0 +1,54 @@
+# Port: UpgradeAllAtPort (p42931) from the outfit screen, then SpawnShipGroup (p4DF11) and InitShipNearPlayer on leaving.
+# The start is that of start.txt: intro, a new English captain (Drake), the first port (Liverpool), the port menu.
+# 1. Dock, OUTFIT, CANNON/REPAIR: the upper hull sector 0 quality (g_player.upperHullQualityUnk[0], 0xB8AE4) is set to 0 while the
+#    outfit screen is shown, so the UPGRADE ALL test (a quality below the port's repairQuality, which is excellent here)
+#    passes. The box at x 53 to 115, y 161 to 175 calls UpgradeAllAtPort (p42931) from RunOutfitScreen (p4315A), which asks
+#    "Cost: 1944 Are you sure?": YES (x 82 to 144, y 153 to 166) makes the upgrade.
+# 2. Back in port, g_tavernOutcomeUnk (0xB8EE1) is set to 0 (RunPortScreen sets it to -1 on each entry), then Leave Port and
+#    YES to leave without a helmsman: RunPortScreen calls SpawnShipGroup(0, nation) (p2306F), which calls InitShipNearPlayer
+#    once per new ship (p4DF11). A spawned ship opens its gunports within about 3 seconds, so the run ends at the sea.
+# The sea chart list (PlacePortPopup) is in tests/replays/port-popup.txt: the cabin at sea is blocked by this ship.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++5000 shot port
++100 key space
++3000 shot moved
++100 click 160 100      # open the port menu
++3000 shot menu
++100 click 108 101      # Return to Port (the checkbox column)
++2000 shot back
+
+# --- 1. Dock, OUTFIT, CANNON/REPAIR ---
++1500 click 240 105     # Dock: the Which dock? menu
++3000 shot dock
++1500 click 216 65      # OUTFIT: the SUPPLIES screen
++4000 shot supplies
++1500 click 6 66        # CANNON/REPAIR: the outfit screen
++4000 shot outfit
++1500 set 0xB8AE4 char 0   # g_player.upperHullQualityUnk[0]: 0, below the port's repairQuality
++1000 click 84 168      # UPGRADE ALL (x 53 to 115, y 161 to 175): UpgradeAllAtPort asks "Cost: 1944 Are you sure?"
++2000 shot upgrade_prompt
++1000 click 112 159     # YES of that prompt (box x 82 to 144, y 153 to 166): the upgrade is made
++4000 shot upgraded
++1500 click 95 66       # SUPPLIES tab of the outfit screen
++3000 shot supplies_back
++1500 click 147 68      # DONE of the supplies page: back to the Which dock? menu
++3000 shot dock_again
++1500 click 267 65      # DONE of the dock menu: back to the port
++4000 shot port_again
+
+# --- 2. Leave Port with the tavern outcome 0: SpawnShipGroup(0, nation) on the way out ---
++1000 set 0xB8EE1 char 0  # g_tavernOutcomeUnk: 0 (it was -1 on this port pass)
++500 click 160 100      # the port menu
++3000 shot menu3
++1500 click 110 63      # Leave Port
++3000 shot leaving
++100 click 120 48       # YES: leave without a helmsman; the spawned ships are placed
++2000 shot sea          # the sea: the spawned ship has opened its gunports
++100 end

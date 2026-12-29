@@ -1,0 +1,66 @@
+# The shipyard of Liverpool: the Which dock? menu, the BUY SHIP offers and a View, the SELL SHIP of the Merchant, the BUY of
+# the Frigate (a damaged ship), the OUTFIT page with REPAIR ALL, then leave the dock.
+# The captain's name Gman is the game's own cheat (the captain's name is checked at the new game): gold 50000 and rank 2,
+# so the Frigate and the Merchant can be bought, and the Merchant can be sold. Start ship: a Merchant (type 2).
+# The lines up to the port menu are those of tests/replays/start.txt, with the captain named Gman instead of Drake.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Gman
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # the checkbox of Return to Port: back to the port
++3000 shot back
+# The dock. Its buttons (the dock menu, Which dock?): BUY SHIP (216, 48), OUTFIT (216, 65), SELL SHIP (267, 48), DONE
+# (267, 65). The offer list: Buy boxes at x 23, View boxes at x 53, rows at y 34, 50, 66; COMMISSION SHIP (100, 101) and
+# DONE (205, 101). The outfit picture: DONE (82, 98).
++1500 click 240 105     # Dock: the Which dock? menu
++4000 shot dock
++1500 click 216 48      # BUY SHIP: the list of offers, the Frigate (Light damage) and the Merchant
++4000 shot offers
++1500 click 53 34       # View, the Frigate: its sections
++4000 shot view_frigate
++1500 click 82 98       # DONE of the picture: back to the list
++4000 shot view_done
++1500 click 205 101     # DONE of the list: back to the dock
++4000 shot dock_again
++1500 click 267 48      # SELL SHIP: "Merchant, Ship Value: 10000, Do you want to sell?"
++4000 shot sell_prompt
++1500 click 64 74       # YES: the Merchant is sold, the gold goes up by its value
++4000 shot sold
++1500 click 216 48      # BUY SHIP again: no ship aboard now
++4000 shot offers2
++1500 click 23 34       # Buy, the Frigate (16679)
++4000 shot buy_confirm
++1500 click 136 177     # YES: "Are you sure?" with COST 16679
++4000 shot name_prompt  # New ship name: Hind (the default name)
++500 key backspace     # the default name is kept: clear its four letters
++300 key backspace
++300 key backspace
++300 key backspace
++300 type Wren
++1000 shot name_typed    # the new name, before Return
++1000 key enter
++4000 shot bought       # the Frigate is ours: Funds 43321, the list has the Merchant only
++1500 click 205 101     # DONE of the list: back to the dock
++4000 shot dock_bought
++1500 click 216 65      # OUTFIT: the supplies page
++5000 shot outfit
++1500 click 30 66       # CANNON/REPAIR: the outfit page of the Frigate
++4000 shot outfit_repair
++1500 click 84 184      # REPAIR ALL: "Are you sure?" with the cost
++4000 shot repair_confirm
++1500 click 112 160     # YES (right box): the damage is repaired and the gold is paid
++4000 shot repaired
++1500 click 147 66      # DONE of the outfit page: back to the dock
++4000 shot after_outfit
++1500 click 267 65     # DONE of the dock: back to the port
++5000 shot left
++100 end

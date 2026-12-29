@@ -1,0 +1,49 @@
+# Sea chart list: PlacePortPopup (p2A09C) from the port list (RunPortListScreen, called by BrowseCharts in the sea cabin).
+# The second scene of the spawn set: the spawn scene (spawn-upgrade.txt) ends at the sea, where a spawned ship blocks the
+# cabin, so this scene leaves port with no spawn (g_tavernOutcomeUnk stays -1: RunPortScreen sets it on entry, and only
+# 0 or 1 spawns), then reaches the list at sea.
+# The start is that of start.txt: intro, a new English captain (Drake), the first port, the port menu.
+# The charthouse: one chart bought (Western Europe), so the port list has revealed ports (as in charting.txt).
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++5000 shot port
++100 key space
++3000 shot moved
++100 click 160 100      # open the port menu
++3000 shot menu
++100 click 108 101      # Return to Port (the checkbox column)
++2000 shot back
+
+# --- The charthouse: BUY chart 1 (YES), then DONE back to the port ---
++1500 click 200 175     # Charthouse
++4000 shot charthouse
++1500 click 272 184     # BUY chart 1: the question is asked
++2000 click 236 134     # YES: Western Europe is bought
++3000 shot bought1
++1500 click 304 184     # DONE: back to the port
++4000 shot left_charthouse
+
+# --- Leave Port (no helmsman, so YES to the question): no spawn, the tavern outcome is -1 ---
++1500 click 160 100     # the port menu
++3000 shot menu2
++1500 click 110 63      # Leave Port
++3000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++1000 shot sea
+
+# --- At sea: the cabin, Browse charts, LIST, the first revealed port ---
++500 click 210 194      # the CABIN button of the sea panel
++3000 shot sea_cabin
++1500 click 40 180      # Browse charts
++4000 shot browse
++1500 click 277 184     # LIST: the revealed ports
++4000 shot port_list
++1500 click 50 15       # list slot 0: PlacePortPopup
++4000 shot popup
++100 end

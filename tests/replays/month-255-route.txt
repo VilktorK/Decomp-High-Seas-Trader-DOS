@@ -1,0 +1,105 @@
+# A route sailed while the month is 255: the chart of DrawSeaMapView (0x2A897) shows the year without a month, and at
+# its second draw the year twice. The run is the start of tests/replays/sailing.txt with g_month set to 255 and a longer
+# course.
+# See month-255.md.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # open the port menu
++6000 shot menu
+
+# --- Close the menu and hire a helmsman (Leave Port asks for one) ---
++3000 click 110 101     # Return to Port: close the menu
++4000 click 200 175     # Enter Charthouse
++6000 click 39 183      # HIRE: the helmsman list
++6000 click 17 33       # the candidate's checkbox
++4000 click 127 104     # YES: Hire Helmsman?
++6000 shot hired
++3000 click 303 183     # DONE: back to the port
++100 set 0x97398 char 3 # no hostile ship spawns while the counter says three ships are active
+
+# --- Leave the port for the sea ---
++3000 click 160 100     # open the port menu again
++6000 click 110 63      # Leave Port: the ship goes to sea
++200 set 0x97398 char 3
++3000 shot sea_start
+
+# --- Three turns at sea (about 250 s): DONE clicks for any message that waits for one ---
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++20000 click 160 28
++1000 click 224 27
++3000 shot turn_3
+
+# --- The cabin (out of combat), its charts (bottom left): BrowseCharts ---
++1000 click 210 194     # CABIN
++4000 shot cabin
++1000 click 25 180      # the charts: BrowseCharts
++5000 shot charts
+
+# --- The ship is set on the open sea west of Liverpool, cell (509, 134). No voyage frame runs in the cabin or the charts,
+#     so the ship stays there until the route starts (set in the charts, the ship did not move between set and course) ---
++1000 set 0x97366 int 32608          # g_playerX: cell 509, centre (1/64 cell)
++100 set 0x9736E int 8347648         # g_playerFineX = g_playerX << 8
++100 set 0x9736A int 8608            # g_playerY: cell 134, centre
++100 set 0x97372 int 2203648         # g_playerFineY = g_playerY << 8
++1000 click 242 184     # COURSE: PlotCourse (x 242 is in neither the WORLD nor the LIST box of the course screen)
++4000 shot course
+
+# --- Two waypoints on the chart: the chart is centred on the ship (509, 134) at (98, 83), so cell = (411 + x, 51 + y) ---
++1000 click 94 81
++1000 click 93 86
++1000 click 91 92
++1000 click 84 98
++1000 click 60 110
++1000 click 40 100
++1000 click 30 60
++2000 shot waypoints
++0 set g_month char -1
++0 set g_turnTicks int 0
++1000 click 258 104     # FIRST MATE: the ship sails the course
++3000 shot first_mate
++1000 click 300 184     # DONE of the charts: back to the cabin
++2000 shot cabin_again
++2000 click 20 30      # leave the cabin (y 30, outside the sea-view click box 55 to 80): back to the sea view, the voyage follows the course
+
+# --- The voyage along the course: 172 moves, cells 0 and 250 only (checked with the sea code, see sailing.md) ---
++15000 click 160 28    # DONE of a message, if one waits (captain or crew)
++3000 click 224 27     # DONE of the rations message, if one waits
++10000 click 160 28
++3000 click 224 27
++5000 shot sailing_1
+
+# --- Arrival at Glasgow (509, 128), port 22, nation 5: the port is not an enemy of the English (relation 0). The ship
+#     stops on cell (507, 131) (or drifts 1 cell NE, which keeps the port in range). The heading is 1680 (north-east),
+#     so the port is in the sea view, and the ray of any column 55 to 153 reaches the port in 230 steps or fewer (320
+#     is the limit). The first click that hits opens "Enter port?"; a click at y 65 is ignored by that prompt. ---
++100 end

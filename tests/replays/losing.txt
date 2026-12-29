@@ -1,0 +1,40 @@
+# Losing (bankruptcy): a new English captain sails from Liverpool without a helmsman, the sail goes up, and the
+# hostile ship that comes up (the gunports warning, then combat) is met with SURRENDER. SURRENDER (235, 133) runs
+# CheckShipAltSpeedUnk (p2F483): a ship in use with its chase flag set calls ReplaceLostShip(1). No bank holds 3000
+# (ResetVoyageState zeroes them), so the bankruptcy ending runs: "Without enough savings to fund a ship..." with THE END.
+# The timeline is the one of tests/replays/boarding-lost.txt (the same RNG path, so the same warning and combat).
+# The lines up to the port menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++500 click 177 157      # the sail goes up (the wind gauge)
++3000 shot sail_up
+# The sea, with DONE on the sea view (160, 38) every 10 s: the gunports warning comes in one of these passes.
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++10000 click 160 38
++100 shot turn_1        # the captain's message "we'll run aground!" is up (it waits for DONE)
++10000 click 160 38     # DONE
++5000 shot combat_a     # the combat panel: SURRENDER (top of the minimap), AUTO, CANNON; the chasing ship is on the horizon
+# SURRENDER: the box x 215 to 255, y 128 to 138 (the button at the top of the minimap).
++100 click 235 133
++1500 shot surrender   # the bankruptcy ending already: no question before it
++3000 shot bankrupt    # the same picture a few seconds later: THE END waits for a click
++100 end

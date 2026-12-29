@@ -1,0 +1,126 @@
+# Sighting question: a new English captain, the first port, a helmsman, leaving port, the cabin and its charts, a course of
+# two waypoints to Glasgow (the route of sailing.txt, without its three turns at sea), and then, while the voyage follows the
+# course, a passing merchant of England 8 cells from the ship: "Captain, I've spotted a ship on the horizon ... Investigate?"
+# YES (136 48). See sighting-question.md.
+#
+# The start, the helmsman and the course are copied from sailing.txt. The three turns at sea (250 s) are not needed for the
+# sighting: the cabin and the charts run with no voyage frame, and FIRST MATE opens the sea view and starts the leg.
+# FIRST MATE shows "Captain, we can't get any closer! We'll run aground!" (event 9) at once; it waits for DONE at (160, 28)
+# (box x 136 to 184, y 20 to 36, as in sailing.md), and the sea does not run while it is up.
+# Hostile ships are kept away by the counter at 0x97398 (3 active ships, as in sailing.txt).
+# The merchant is set at ONE time, with shipType written last (see hailing.md: a tick sees a live slot only when all its
+# fields are set). Its cell (502, 130) is open sea (MAP.DAT code 0), 8 cells from the start cell (509, 134), on the
+# course (the route's first leg heads for (505, 132), direction 209 degrees; the merchant lies at 210).
+# UpdatePassingShip (0x50BC2) asks the question at the first tick: g_inVoyageLeg is 1 (SailRoute runs), the distance is
+# below 12, sightingPendingUnk is 1 and useAltSpeedUnk is 0. The uncharted-waters message (CheckUnchartedWaters, shown once
+# per game at a chart check of 25 to 74 sea frames) may come too: its DONE box is x 137 to 182, y 41 to 54, so the click at
+# (160, 47) closes it. Neither click falls in a box of the sighting panel (YES x 113 to 159, NO x 161 to 207).
+
+# --- Start: the intro, a new English captain, the first port (sailing.txt) ---
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # open the port menu
++6000 shot menu
+
+# --- Close the menu and hire a helmsman (Leave Port asks for one) ---
++3000 click 110 101     # Return to Port: close the menu
++4000 click 200 175     # Enter Charthouse
++6000 click 39 183      # HIRE: the helmsman list
++6000 click 17 33       # the candidate's checkbox
++4000 click 127 104     # YES: Hire Helmsman?
++6000 shot hired
++3000 click 303 183     # DONE: back to the port
++100 set 0x97398 char 3 # no hostile ship spawns while the counter says three ships are active
+
+# --- Leave the port for the sea ---
++3000 click 160 100     # open the port menu again
++6000 click 110 63      # Leave Port: the ship goes to sea
++200 set 0x97398 char 3
++3000 shot sea_start
+
+# --- The cabin (out of combat), its charts (bottom left): BrowseCharts ---
++1000 click 210 194     # CABIN
++4000 shot cabin
++1000 click 25 180      # the charts: BrowseCharts
++5000 shot charts
+
+# --- The ship is set on the open sea west of Liverpool, cell (509, 134). No voyage frame runs in the cabin or the charts ---
++1000 set 0x97366 int 32608          # g_playerX: cell 509, centre (1/64 cell)
++100 set 0x9736E int 8347648         # g_playerFineX = g_playerX << 8
++100 set 0x9736A int 8608            # g_playerY: cell 134, centre
++100 set 0x97372 int 2203648         # g_playerFineY = g_playerY << 8
++1000 click 242 184     # COURSE: PlotCourse
++4000 shot course
+
+# --- Two waypoints on the chart: cell = (411 + x, 51 + y) for the chart pixels (as in sailing.md) ---
++1000 click 94 81       # waypoint 1: cell (505, 132), open sea (0)
++1000 click 96 80       # waypoint 2: cell (507, 131), shallows (250)
++2000 shot waypoints
++1000 click 258 104     # FIRST MATE: the ship sails the course; the sea view opens and the leg runs
++3000 shot first_mate   # the sea view with "we can't get any closer" (event 9), waiting for DONE
+
+# --- DONE of that message, then the merchant of England (nation 1, the player's own, so no combat) in slot 0, 8 cells
+#     from the ship (502, 130). It is set while the leg runs (g_inVoyageLeg = 1): UpdatePassingShip asks at the next tick ---
++1000 click 160 28     # DONE: box x 136 to 184, y 20 to 36
++500 shot dismissed    # the sea after DONE: the sea runs on
++500 set 0xAFEF1 char -1              # slot 1 shipType: empty
++0 set 0xB00C6 char -1                # slot 2 shipType: empty
++0 set 0xAFD1E char 3                 # heading sector of 240
++0 set 0xAFD1F int 240                # headingFine
++0 set 0xAFD23 int 240                # targetHeading
++0 set 0xAFD2B int 32160              # worldRow (coarse, 1/64 cell): cell 502, centre
++0 set 0xAFD2F int 8352               # worldCol (coarse): cell 130, centre
++0 set 0xAFD33 int 8232960            # worldRowFine (1/16384 cell): cell 502, centre (502 * 16384 + 8192)
++0 set 0xAFD37 int 2138112            # worldColFine: cell 130, centre (130 * 16384 + 8192)
++0 set 0xAFD4B int 502                # mapX
++0 set 0xAFD4F int 130                # mapY
++0 set 0xAFD54 int 1103101952         # hullUnk: 24.0 as a float
++0 set 0xAFD58 int 24                 # hullMaxUnk
++0 set 0xAFD5C int 505                # targetMapX: 3 cells on (SE), open or shallows
++0 set 0xAFD60 int 133                # targetMapY
++0 set 0xAFD64 char 0                 # isStationaryUnk
++0 set 0xAFD66 char 1                 # nation 1 (England): GetNationRelation is 0, not war
++0 set 0xAFE6C char 1                 # baseSailSpeedUnk
++0 set 0xAFE6D char 1                 # sailSpeedUnk
++0 set 0xAFE6E char 1                 # altSailSpeedUnk
++0 set 0xAFE71 char 0                 # stateUnk
++0 set 0xAFE72 char 0                 # stateTimer
++0 set 0xAFE73 char 0                 # stateDelayUnk
++0 set 0xAFE76 int 0                  # savedSeaCellUnk: the sea code under the cell (MAP.DAT 0, open sea)
++0 set 0xAFE7A int -1                 # slotUnk[0..3]: no supply or combat slot
++0 set 0xAFE7E int -1                 # slotUnk[4..7]
++0 set 0xAFE82 int -1                 # slotExtraUnk
++0 set 0xAFE86 int -1
++0 set 0xAFE8A char -1                # chartIndex: no chart
++0 set 0xAFE8B int 0                  # chartCost
++0 set 0xAFEB0 int 0                  # gold
++0 set 0xAFEC1 char -1                # combatSlotUnk 0xFF: no combat slot, so it does not sail at the player
++0 set 0xAFEC2 char 0                 # isPirate
++0 set 0xAFEC3 int 0                  # supplyUnk[0] sailcloth
++0 set 0xAFEC7 int 30                 # supplyUnk[1] planks: 30 tons in stock
++0 set 0xAFECB int 0                  # supplyUnk[2] rum
++0 set 0xAFECF int 0                  # supplyUnk[3] water
++0 set 0xAFED3 int 0                  # supplyUnk[4] fruit
++0 set 0xAFED7 int 0                  # supplyUnk[5] meat
++0 set 0xAFEDB int -1                 # progressUnk: not engaged
++0 set 0x9733B char 1                # g_inVoyageLeg: the leg is under way, the precondition of the question. In the runs without
+                                     # this line the question never came (inferred from the code, not read from memory): see sighting-question.md
++0 set 0xAFEC0 char 1                 # sightingPendingUnk: the sighting question is pending
++0 set 0xAFD53 char 0                 # useAltSpeedUnk: not chasing, so UpdatePassingShip asks
++0 set 0xAFD1C char 2                 # shipType 2 (merchant): the slot is in use, written LAST
+
++1500 click 160 47                    # DONE of the uncharted-waters message, if one waits (no box of the sighting panel)
++1500 shot sighting                   # "Captain, I've spotted a ship on the horizon." with YES and NO
++500 click 136 48                     # YES: Investigate (x 113 to 159, y 41 to 55)
++3000 shot after_yes
++3000 shot after_yes_2
++100 end

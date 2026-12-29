@@ -1,0 +1,72 @@
+# The commissioned ship of Liverpool's shipyard. Path A: no ship for sale (BUY SHIP gives OfferCommissionShip), COMMISSION
+# SHIP, the price list, a Fluyt ordered (YES, TryCommissionShip). Path B: the offers are back and the rank is 0: COMMISSION
+# SHIP of the BUY SHIP list, a Merchant refused (RefuseShipSale), then the Frigate's BUY refused (ConfirmBuyShipOffer).
+# Path C: the rank is 2 again and the months of the order are 0: SELL SHIP at the dock delivers the Fluyt (ReceiveCommissionedShip,
+# ApplyShipTypeStats) and the name prompt keeps the name Hind.
+# The lines up to the dock are those of shipyard.txt: the captain Gman (gold 50000, rank 2), a Merchant as the starting ship.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Gman
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # Return to Port
++3000 shot back
++1500 click 240 105     # Dock: the Which dock? menu
++4000 shot dock
+# Path A. g_shipOfferCount (0x973FA) at 0 means no ship for sale: BUY SHIP runs OfferCommissionShip.
++1500 set 0x973FA char 0
++1500 click 216 48      # BUY SHIP: "Sorry captain, no ships available." with COMMISSION SHIP and DONE
++4000 shot no_offers
++1500 click 120 38      # COMMISSION SHIP: RunShipyard with the six types and their prices
++4000 shot price_list
++1500 click 18 34       # the Fluyt row: ConfirmShipPurchase, the price panel with YES and NO
++4000 shot fluyt_confirm
++1500 click 130 127     # YES: the gold covers it, TryCommissionShip stores the order
++4000 shot ordered      # "Your ship will be completed in N months."
++1500 click 160 28      # DONE of that message (x 136 to 184, y 20 to 36)
++4000 shot price_list_after
++1500 click 160 128     # CANCEL of the price list: back to the dock
++4000 shot dock_ordered
+# Path B. The two offers are back (the table is unchanged), and the rank is 0: a Merchant and a Frigate need rank 1 and 2.
++1500 set 0x973FA char 2
++1500 set 0xB8D1C char 0
++1500 click 216 48      # BUY SHIP: RunBuyShipScreen with the Frigate and the Merchant
++4000 shot offers_again
++1500 click 100 101     # COMMISSION SHIP of the offer list: RunShipyard
++4000 shot price_list_offers
++1500 click 18 66       # the Merchant row (type 2): rank 0, so RefuseShipSale
++4000 shot refused
++1500 click 160 38      # DONE of "Sorry captain, I would love to sell you this ship" (x 136 to 184, y 30 to 46)
++4000 shot refused_done
++1500 click 160 128     # CANCEL of the price list: back to the offer list
++4000 shot offers_back
++1500 click 23 34       # Buy, the Frigate: ConfirmBuyShipOffer with "Are you sure?"
++4000 shot frigate_confirm
++1500 click 136 177     # YES: rank 0 refuses the Frigate: RefuseShipSale
++4000 shot frigate_refused
++1500 click 160 38      # DONE of the refusal
++4000 shot frigate_done
++1500 click 205 101     # DONE of the offer list: back to the dock
++4000 shot dock_refused
+# Path C. The rank is 2 again, and the order's months (0xB078D, an int) are 0 at the port of the order: the Fluyt is due here.
++1500 set 0xB8D1C char 2
++1500 set 0xB078D int 0
++1500 click 267 48      # SELL SHIP: the Merchant is sold for its value (not stranded: the order is due here)
++4000 shot sell_prompt
++1500 click 64 74       # YES: the Merchant is sold, ReceiveCommissionedShip runs ApplyShipTypeStats
++4000 shot waiting      # "Your new ship is waiting for you." (ApplyShipTypeStats has run)
++1500 click 160 48      # DONE of that message (x 136 to 184, y 40 to 56)
++4000 shot name_prompt  # "New ship name:" with Hind
++1500 key enter         # the default name is kept
++4000 shot named        # the dock again
++1500 click 267 65      # DONE of the dock: back to the port
++5000 shot left
++100 end

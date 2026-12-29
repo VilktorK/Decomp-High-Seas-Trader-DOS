@@ -1,0 +1,157 @@
+# Storms at the edge of the sea map. "We'll be blown off course!" (UpdateStorm, 0x185F4) looks for a free sea cell in random
+# steps of up to 24 cells from the last cell it tried, and it does not check the edges of the map: it reads whatever stands
+# in memory there, and the ship can even end there. See storm-adrift.md.
+# The lines up to the sea are tests/replays/storm.txt: intro, a new game as an English captain, Leave Port with the sail down.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
+# Leave Port: the menu reads the checkbox column (x 103 to 117), not the text.
++100 click 110 63
++6000 shot leaving
+# YES: leave without a helmsman. The sail stays down, so the ship keeps its place.
++100 click 120 48
++3000 set 0x97398 char 3        # no hostile ship spawns while the counter says three ships are active
+
+# --- Storm 1: below the map, then a cell of it ---
++0 set g_playerX int 40608
++0 set g_playerFineX int 10395648
++0 set g_playerY int 28192
++0 set g_playerFineY int 7217152
++0 set g_player.lastCellX int 634
++0 set g_player.lastCellY int 440
++0 set 0xB8EC1 int 634               # g_encounter.x: the storm stands over the ship
++0 set 0xB8EC5 int 440               # g_encounter.y
++0 set 0xB8EC0 char 1               # g_encounter.active
++0 set g_stormActive char 1
++0 set g_stormTickUnk int 351        # the next tick rolls for the storm's damage
++0 set g_lostControlFlagUnk char 1   # and the ship is lost
++0 set g_unchartedWarned char 1      # no message about uncharted waters
++0 set 0x97A7C int 208396045     # the random seed
++1000 shot lost_1
++500 click 160 38                   # DONE
++3500 shot adrift_1
+
+# --- Storm 2: a column right of the map ---
++0 set g_playerX int 63584
++0 set g_playerFineX int 16277504
++0 set g_playerY int 27552
++0 set g_playerFineY int 7053312
++0 set g_player.lastCellX int 993
++0 set g_player.lastCellY int 430
++0 set 0xB8EC1 int 993               # g_encounter.x: the storm stands over the ship
++0 set 0xB8EC5 int 430               # g_encounter.y
++0 set 0xB8EC0 char 1               # g_encounter.active
++0 set g_stormActive char 1
++0 set g_stormTickUnk int 351        # the next tick rolls for the storm's damage
++0 set g_lostControlFlagUnk char 1   # and the ship is lost
++0 set g_unchartedWarned char 1      # no message about uncharted waters
++0 set 0x97A7C int 921369128     # the random seed
++1000 shot lost_2
++500 click 160 38                   # DONE
++3500 shot adrift_2
+
+# --- Storm 3: a column left of the map ---
++0 set g_playerX int 544
++0 set g_playerFineX int 139264
++0 set g_playerY int 17312
++0 set g_playerFineY int 4431872
++0 set g_player.lastCellX int 8
++0 set g_player.lastCellY int 270
++0 set 0xB8EC1 int 8               # g_encounter.x: the storm stands over the ship
++0 set 0xB8EC5 int 270               # g_encounter.y
++0 set 0xB8EC0 char 1               # g_encounter.active
++0 set g_stormActive char 1
++0 set g_stormTickUnk int 351        # the next tick rolls for the storm's damage
++0 set g_lostControlFlagUnk char 1   # and the ship is lost
++0 set g_unchartedWarned char 1      # no message about uncharted waters
++0 set 0x97A7C int 327899524     # the random seed
++1000 shot lost_3
++500 click 160 38                   # DONE
++3500 shot adrift_3
+
+# --- Storm 4: 45 steps, all below the map ---
++0 set g_playerX int 23712
++0 set g_playerFineX int 6070272
++0 set g_playerY int 28448
++0 set g_playerFineY int 7282688
++0 set g_player.lastCellX int 370
++0 set g_player.lastCellY int 444
++0 set 0xB8EC1 int 370               # g_encounter.x: the storm stands over the ship
++0 set 0xB8EC5 int 444               # g_encounter.y
++0 set 0xB8EC0 char 1               # g_encounter.active
++0 set g_stormActive char 1
++0 set g_stormTickUnk int 351        # the next tick rolls for the storm's damage
++0 set g_lostControlFlagUnk char 1   # and the ship is lost
++0 set g_unchartedWarned char 1      # no message about uncharted waters
++0 set 0x97A7C int 1881118470     # the random seed
++1000 shot lost_4
++500 click 160 38                   # DONE
++3500 shot adrift_4
+
+# --- Storm 5: above the map ---
++0 set g_playerX int 8736
++0 set g_playerFineX int 2236416
++0 set g_playerY int 608
++0 set g_playerFineY int 155648
++0 set g_player.lastCellX int 136
++0 set g_player.lastCellY int 9
++0 set 0xB8EC1 int 136               # g_encounter.x: the storm stands over the ship
++0 set 0xB8EC5 int 9               # g_encounter.y
++0 set 0xB8EC0 char 1               # g_encounter.active
++0 set g_stormActive char 1
++0 set g_stormTickUnk int 351        # the next tick rolls for the storm's damage
++0 set g_lostControlFlagUnk char 1   # and the ship is lost
++0 set g_unchartedWarned char 1      # no message about uncharted waters
++0 set 0x97A7C int 270148938     # the random seed
++1000 shot lost_5
++500 click 160 38                   # DONE
++3500 shot adrift_5
+
+# --- Storm 6: from Liverpool: 369 steps, 208 of them above the map ---
++0 set g_playerX int 32288
++0 set g_playerFineX int 8265728
++0 set g_playerY int 8480
++0 set g_playerFineY int 2170880
++0 set g_player.lastCellX int 504
++0 set g_player.lastCellY int 132
++0 set 0xB8EC1 int 504               # g_encounter.x: the storm stands over the ship
++0 set 0xB8EC5 int 132               # g_encounter.y
++0 set 0xB8EC0 char 1               # g_encounter.active
++0 set g_stormActive char 1
++0 set g_stormTickUnk int 351        # the next tick rolls for the storm's damage
++0 set g_lostControlFlagUnk char 1   # and the ship is lost
++0 set g_unchartedWarned char 1      # no message about uncharted waters
++0 set 0x97A7C int 1490372778     # the random seed
++1000 shot lost_6
++500 click 160 38                   # DONE
++3500 shot adrift_6
+
+# --- Storm 7: from Liverpool: 49208 steps, up to thousands of cells away ---
++0 set g_playerX int 32288
++0 set g_playerFineX int 8265728
++0 set g_playerY int 8480
++0 set g_playerFineY int 2170880
++0 set g_player.lastCellX int 504
++0 set g_player.lastCellY int 132
++0 set 0xB8EC1 int 504               # g_encounter.x: the storm stands over the ship
++0 set 0xB8EC5 int 132               # g_encounter.y
++0 set 0xB8EC0 char 1               # g_encounter.active
++0 set g_stormActive char 1
++0 set g_stormTickUnk int 351        # the next tick rolls for the storm's damage
++0 set g_lostControlFlagUnk char 1   # and the ship is lost
++0 set g_unchartedWarned char 1      # no message about uncharted waters
++0 set 0x97A7C int 472317864     # the random seed
++1000 shot lost_7
++500 click 160 38                   # DONE
++3500 shot adrift_7
++100 end

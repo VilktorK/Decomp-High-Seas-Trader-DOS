@@ -1,0 +1,421 @@
+record,size,offset,name,type,note
+0x97263,14,0,regionPorts,char[14],"0x143B5: cmp byte ptr [eax + 0x97263], 0x63 (eax = 14*region + i). Same bytes as g_regionPortTable (char[8][14], owned by p1300F); 0x63 ends a row. Read as the top byte of the dword reads at 0x97260 (0x14423)."
+0x972D3,8,0,spreadFlags,char[8],"0x1473C: cmp byte ptr [edx + eax*8 + 0x972d3], 0 (eax = region, edx = type). Same bytes as g_regionSpreadFlags (char[8][8], p1300F). Indexed by type, so types 8-14 read into the next row; the second pass only acts on types 0-7."
+0x97440,52,0,dataOffset,int,"0x619DC (PlayAnimation): mov edx, dword ptr [eax+ebp] is the file position that fseek moves to before the record's data is read. The table is heap memory with no fixed address, so the key is the address of its pointer g_animSequences (0x97440) for all rows with this base."
+0x97440,52,4,dataSize,int,"0x619EE (PlayAnimation): mov edx, dword ptr [edx+ebp+4] is the byte count that fread reads into the buffer."
+0x97440,52,8,hasPalette,char,"0x61A47 (PlayAnimation): cmp byte ptr [eax+8], 0; ApplySequencePalette tests it at 0x61F9A and shows paletteNum when it is set."
+0x97440,52,9,paletteNum,char,"0x61A7A (PlayAnimation): mov eax, dword ptr [eax+6] then sar 0x18 at 0x61A7D keeps byte 9, the palette index that ApplySequencePalette is passed."
+0x97440,52,10,fadeInFlag,char,"0x61EF8 (ApplySequencePalette): cmp byte ptr [eax+0xa], 0; when set, sub_68C55 fades the palette in from black with fadeDelay."
+0x97440,52,11,fadeOutFlag,char,"0x61F13 (ApplySequencePalette): cmp byte ptr [eax+0xb], 0; prints 'Fade out not implemented' and waits for a key."
+0x97440,52,12,fadeFromLastFlag,char,"0x61F3B (ApplySequencePalette): cmp byte ptr [eax+0xc], 0; when set, FadePalette moves g_lastPaletteNum towards this palette with fadeDelay."
+0x97440,52,13,fadeDelay,int,"0x61EFE (ApplySequencePalette): mov edi, dword ptr [eax+0xd] is the delay of sub_68C55; 0x61F7C reads the same int as the delay of FadePalette."
+0x97440,52,17,frameDelay,int,"0x61B63 (PlayAnimation): mov ebx, dword ptr [eax+0x11]; a value of 1000 or less is waited in ms at 0x61BDD, a larger one in whole seconds from time() (0x61B66)."
+0x97440,52,21,hookUnk,int,"0x619BB (PlayAnimation): cmp dword ptr [eax+0x15], -1; when it is not -1 and hookFlagUnk is set, CallSequenceHookUnk runs (0x619C1)."
+0x97440,52,25,cycleFlagUnk,char,"0x61AB8 (PlayAnimation): cmp byte ptr [eax+0x19], 0; when set, the bytes at offsets 30 and 31 are tracked (0x61AC0 to 0x61AD8)."
+0x97440,52,30,cycleFirstUnk,unsigned char,"0x61AC0 (PlayAnimation): xor edx, edx then mov dl, byte ptr [eax+0x1e] zero-extends it for the compare at 0x61AC3."
+0x97440,52,31,cycleLastUnk,unsigned char,"0x61ACC (PlayAnimation): mov al, byte ptr [eax+0x1f] then and eax, 0xff zero-extends it for the compare at 0x61AD4."
+0x9751C,16,0,left,int,sub_69609 (CopyPackedRectToSurface) compares x with the int at offset 0 at 0x696C3 when clip is the default rectangle at 0x9751C.
+0x9751C,16,4,top,int,"sub_69609 reads the int at offset 4 at 0x696E6 (mov ebx, [ecx + 4]) for the clip's top edge."
+0x9751C,16,8,right,int,sub_69609 compares x with the int at offset 8 at 0x6966C for the clip's right edge.
+0x9751C,16,12,bottom,int,sub_69609 compares y with the int at offset 12 at 0x69671 for the clip's bottom edge.
+0x98A24,12,0,requestUnk,char[10],MssInstallTimbre copies the 12-byte request block from here to the driver buffer with memmove at 0x78C91 (count set at 0x78C7F); bytes 0 to 9 are never written in this part.
+0x98A24,12,10,patch,char,0x78C32 stores the patch byte at 0x98A2E (offset 10 of the request block).
+0x98A24,12,11,bank,char,0x78C3C stores the bank byte at 0x98A2F (offset 11 of the request block).
+0x98C84,12,0,zoneX,int,"0x19EC4 (CheckUnchartedWaters) reads the X of zone i (12-byte records, i from 0 to 19; edx = 12 * i) as the lower bound, and the upper bound is that X + 10; 0x1A061 (CheckUnchartedEventUnk) reads it the same way. owners.csv gives this address to p36850, but see the correction."
+0x98C84,12,4,zoneY,int,"The Y of the zone, at 0x98C88: 0x19ECE (CheckUnchartedWaters) compares the player's Y with it, 0x19EDD reads it again for the upper bound (+10), and 0x1A06B does the same in CheckUnchartedEventUnk. owners.csv gives 0x98C88 to p19E46."
+0x98C84,12,8,chartIndex,int,0x36BFA (LoadWindChartsAndZones) stores the index of the last chart whose rectangle holds the zone; 0x36B34 sets it to -1 first.
+0x98D74,13,0,countUnk,int,0x1162A: fild dword ptr [edx + 0x98d74] in CalcCannonTons (sub_115F8); the count that is multiplied by the type's float (the Cannon line of p5B4F4). p19E46 names this offset countUnk; its use in UpdateSeaFrame is not proven.
+0x98D74,13,4,cannonTypeUnk,int,"0x1161D: mov ecx, dword ptr [edx + 0x98d78] in CalcCannonTons (sub_115F8); used as the row index of the float at 0x99570 + 96 * type (0x11630)."
+0x98D74,13,8,timerUnk,int,"0x1AE63 reads it and 0x1AE70 writes it back one lower while it is positive, once per pass of the count loop in UpdateSeaFrame. Meaning not proven."
+0x98D74,13,12,ammoUnk,char,"0x2E698: cmp byte ptr [eax+0x98d80], 0; the battery fires only when this is nonzero, so it means it has ammo and can fire; p2F483 names it ammoUnk and draws the cannon icon while it is set (DrawCannonStatus); p35046 writes it at 0x3510F."
+0x98DDC,12,0,mapX,int,0x20D6D (ConfirmBuyChart) reads the int at offset 0 as the sea map row of a marker; sub_35046 (p35046) writes it at 0x352F0.
+0x98DDC,12,4,mapY,int,0x20D7C (ConfirmBuyChart) reads the int at offset 4 as the sea map cell of a marker; sub_35046 writes it at 0x352F6.
+0x98DDC,12,8,chartIndex,int,"0x20D3A (ConfirmBuyChart) tests the int at offset 8 against -1, which means the marker is gone; sub_35046 stores the chart index there at 0x352E4, and ConfirmBuyChart sets it to -1 at 0x20DA7."
+0x9928C,36,0,minX,int,"0x20D66 (ConfirmBuyChart) reads the int at offset 0 as the left edge of a chart, in sea map rows (0 to 995)."
+0x9928C,36,4,minY,int,"0x20D75 (ConfirmBuyChart) reads the int at offset 4 as the top edge of a chart, in sea map cells (0 to 449)."
+0x9928C,36,8,maxX,int,0x20D84 (ConfirmBuyChart) reads the int at offset 8 as the right edge of a chart.
+0x9928C,36,12,maxY,int,0x20D93 (ConfirmBuyChart) reads the int at offset 12 as the bottom edge of a chart; DrawCharthouseScreen draws the rectangle from the four ints with sub_6A251 at 0x2060E.
+0x9928C,36,16,name,char[20],0x208CA (DrawCharthouseScreen) passes the address of offset 16 to sub_6AAC1 as the text of the selected chart.
+0x9955C,24,0,reloadTicks,int,"0x2E750: fild dword ptr [edx+0x9955c] with edx = 24 * the battery's ammo type, times a skill factor, gives the reload timer of a battery; p33DAB (sub_3471F) fills 50, 75 and 100."
+0x9955C,24,4,classHullMaxUnk,int,"Ship class record at 0x9955C + 24*class, byte offset 4. 320, 320, 384, 448, 576, 640 (InitShipClassTable)."
+0x9955C,24,8,rangeCells,int,"0x2E780: mov eax, dword ptr [edx+0x99564] is copied to g_volleyRange; p33DAB fills 5, 5 and 6."
+0x9955C,24,12,ammoPerShot,int,"0x2E595: mov eax, dword ptr [eax*8+0x99568] (eax = 3 * type) is the ammo of one cannon, times cannonCount it is the volley need (0x2E59C); p33DAB fills 1, 2 and 3."
+0x9955C,24,16,hitsMin,char,"0x2E79C: mov ebx, dword ptr [edx+0x99569] then sar 24 gives byte 16, the lowest hits of one cannon; p33DAB fills 1, 3 and 5."
+0x9955C,24,17,hitsMax,char,"0x2E7A5: mov eax, dword ptr [edx+0x9956a] then sar 24 gives byte 17, the highest hits of one cannon; p33DAB fills 5, 8 and 10."
+0x9955C,24,18,classByte18Unk,char,"Ship class record at 0x9955C + 24*class, byte offset 18. 2, 4, 6, 6, 10, 10 (InitShipClassTable). A dword at offset 15 (0x9956B) is read by sub_4DE34/sub_4DF11 (p4DCFE, p4DF11) at 0x4E0A2 and others."
+0x9955C,24,19,classByte19Unk,char,"Ship class record at 0x9955C + 24*class, byte offset 19. 3, 5, 8, 10, 12, 20 (InitShipClassTable). Not read in this unit."
+0x9955C,24,20,classFactorUnk,float,"Ship class record at 0x9955C + 24*class, byte offset 20. 0.3, 1.0, 1.2, 2.0, 2.5, 3.0 (float constants in InitShipClassTable)."
+0x99564,24,0,ratingBaseUnk,int,"0x17CEB loads the first int of the 24-byte row for the ship's ratingRowUnk in GetShipRatingBonusUnk; p10B8B names the 96-byte tonsEachUnk table at 0x99570 over the same bytes (its float is at 0x99570 + 96 * type), so the row size of this table is not settled."
+0x99570,96,0,tonsEachUnk,float,"0x11630: fmul dword ptr [eax*8 + 0x99570] in CalcCannonTons (sub_115F8), with eax = 12 * type, so the row is 96 bytes; p33DAB writes 0.3 to this float at 0x34771."
+0x995EC,60,0,expense0Unk,int,"0x11932: mov eax, dword ptr [0x995EC] in RollYearLedger (sub_11927), copied to last year's record at 0x99628."
+0x995EC,60,4,expense1Unk,int,"0x1193C: mov eax, dword ptr [0x995F0] in RollYearLedger (sub_11927), copied to last year's record at 0x9962C."
+0x995EC,60,8,expense2Unk,int,"0x11946: mov eax, dword ptr [0x995F4] in RollYearLedger (sub_11927), copied to last year's record at 0x99630."
+0x995EC,60,12,expense3Unk,int,"0x11950: mov eax, dword ptr [0x995F8] in RollYearLedger (sub_11927), copied to last year's record at 0x99634."
+0x995EC,60,16,expense4Unk,int,"0x1195A: mov eax, dword ptr [0x995FC] in RollYearLedger (sub_11927), copied to last year's record at 0x99638."
+0x995EC,60,20,expense5Unk,int,"0x11964: mov eax, dword ptr [0x99600] in RollYearLedger (sub_11927), copied to last year's record at 0x9963C."
+0x995EC,60,24,expense6Unk,int,"0x1196E: mov eax, dword ptr [0x99604] in RollYearLedger (sub_11927), copied to last year's record at 0x99640."
+0x995EC,60,28,expense7Unk,int,"0x11978: mov eax, dword ptr [0x99608] in RollYearLedger (sub_11927), copied to last year's record at 0x99644."
+0x995EC,60,32,expense8Unk,int,"0x11982: mov eax, dword ptr [0x9960C] in RollYearLedger (sub_11927), copied to last year's record at 0x99648."
+0x995EC,60,36,income9Unk,int,"0x1198C: mov eax, dword ptr [0x99610] in RollYearLedger (sub_11927), copied to last year's record at 0x9964C."
+0x995EC,60,40,income10Unk,int,"0x11996: mov eax, dword ptr [0x99614] in RollYearLedger (sub_11927), copied to last year's record at 0x99650."
+0x995EC,60,44,income11Unk,int,"0x119A0: mov eax, dword ptr [0x99618] in RollYearLedger (sub_11927), copied to last year's record at 0x99654."
+0x995EC,60,48,income12Unk,int,"0x119AA: mov eax, dword ptr [0x9961C] in RollYearLedger (sub_11927), copied to last year's record at 0x99658."
+0x995EC,60,52,passengerIncomeUnk,int,"0x119B4: mov eax, dword ptr [0x99620] in RollYearLedger (sub_11927), copied to last year's record at 0x9965C. 0x1F6F2 (p1F2E3) adds a passenger's fare to it and to gold."
+0x995EC,60,56,openingGold,int,"0x119BE: mov eax, dword ptr [0x99624] in RollYearLedger (sub_11927); RollYearLedger sets it from gold at 0xB8A38 (0x11A1E to 0x11A23). The Opening line of the ledger screen (p5B4F4) shows it."
+0x99628,60,0,expense0Unk,int,"Cargo expense. Proof 0x5B942. Expenses, Last yr. column (x 132): imul by -1 at 0x5B942, so the cost is shown negated. Record 1 of the 60-byte ledger (0x995EC + 60); same name as expense0Unk at 0x995EC (p10B8B)."
+0x99628,60,4,expense1Unk,int,"Supplies expense. Proof 0x5B9DD. Expenses, Last yr., Supplies row (y 67): imul by -1 at 0x5B9DD."
+0x99628,60,8,expense2Unk,int,"Arms expense. Proof 0x5BA78. Expenses, Last yr., Arms row (y 77): imul by -1 at 0x5BA78."
+0x99628,60,12,expense3Unk,int,"Ships expense. Proof 0x5BB13. Expenses, Last yr., Ships row (y 87): imul by -1 at 0x5BB13."
+0x99628,60,16,expense4Unk,int,"Repairs expense. Proof 0x5BBAE. Expenses, Last yr., Repairs row (y 97): imul by -1 at 0x5BBAE."
+0x99628,60,20,expense5Unk,int,"Wages expense. Proof 0x5BC49. Expenses, Last yr., Wages row (y 117): imul by -1 at 0x5BC49."
+0x99628,60,24,expense6Unk,int,"Bank fees expense. Proof 0x5BC97. Expenses, Last yr., Bank fees row (y 127): imul by -1 at 0x5BC97."
+0x99628,60,28,expense7Unk,int,"Taxes expense. Proof 0x5BCE5. Expenses, Last yr., Taxes row (y 137): imul by -1 at 0x5BCE5."
+0x99628,60,32,expense8Unk,int,"Personal expense. Proof 0x5BD36. Expenses, Last yr., Personal row (y 147): imul by -1 at 0x5BD36."
+0x99628,60,36,income9Unk,int,"Cargo income. Proof 0x5B990. Income, Last yr. column (x 238), Cargo row: mov esi, [0x9964C] at 0x5B990, printed as is."
+0x99628,60,40,income10Unk,int,"Supplies income. Proof 0x5BA2B. Income, Last yr., Supplies row: mov ebp, [0x99650] at 0x5BA2B."
+0x99628,60,44,income11Unk,int,"Arms income. Proof 0x5BAC6. Income, Last yr., Arms row: mov ebx, [0x99654] at 0x5BAC6."
+0x99628,60,48,income12Unk,int,"Ships income. Proof 0x5BB61. Income, Last yr., Ships row: mov esi, [0x99658] at 0x5BB61."
+0x99628,60,52,passengerIncomeUnk,int,"Passengers income. Proof 0x5BBFC. Income, Last yr., Passengers row: mov ebp, [0x9965C] at 0x5BBFC; summed into Total income."
+0x99628,60,56,openingGold,int,"Opening gold. Proof 0x5B8F5. Opening row, Last yr. column (x 132): mov ebx, [0x99660] at 0x5B8F5; this is the 15th int of the record."
+0x99664,12,0,mapX,int,"0x2ABDF (DrawSeaMapView) reads the int at offset 0 as the map X of a marker, drawn at mapX minus the view X."
+0x99664,12,4,mapY,int,0x2ABD5 (DrawSeaMapView) reads the int at offset 4 as the map Y of a marker.
+0x99664,12,8,spriteIndex,int,"0x2ABF6 (DrawSeaMapView) reads the int at offset 8 as the sprite index passed to sub_6AD8F; no other unit's listing writes these records, see notes."
+0x99994,4,0,seaMapRow,char *,"0x1858A (UpdateHostileShips) and 0x189BB (UpdateStorm) load the pointer to the sea map row (index x >> 6) from this 4-byte table; each row holds 450 cells, as p31CCE LoadSeaMap sets up."
+0x9AC3C,164,0,shipType,char,"0x1FFB1: the type 0-5 (Fluyt to Fourth-Rate, the names sub_203FB prints) is written here; read at 0x20290 in this part."
+0x9AC3C,164,1,sectorHitUnk,int[12],"0x2002B: the 12 values of the offer, filled by GenerateShipOffers (RandomBelow(75) + 25 or 0); the ship record has the same array at offset 75."
+0x9AC3C,164,49,sectorWearUnk,int[12],0x200D6: the second 12-value block of the offer (filled the same way); the ship record has the same array at offset 123.
+0x9AC3C,164,97,conditionUnk0,int,0x201A9: element 0 of the first 3-int block of an offer; same name as the ship record's conditionUnk0.
+0x9AC3C,164,101,conditionUnk1,int,0x201A9: element 1 of the first 3-int block of an offer; same name as the ship record's conditionUnk1.
+0x9AC3C,164,105,conditionUnk2,int,0x201A9: element 2 of the first 3-int block of an offer; same name as the ship record's conditionUnk2.
+0x9AC3C,164,109,conditionUnk3,int,0x2024A: element 0 of the second 3-int block of an offer; same name as the ship record's conditionUnk3.
+0x9AC3C,164,113,conditionUnk4,int,0x2024A: element 1 of the second 3-int block of an offer; same name as the ship record's conditionUnk4.
+0x9AC3C,164,117,conditionUnk5,int,0x2024A: element 2 of the second 3-int block of an offer; same name as the ship record's conditionUnk5.
+0x9AC3C,164,121,unusedUnk,char[8],0x20128: set to 0xFF for all 8 entries; never read in this part.
+0x9AC3C,164,129,price,int,"0x203A2: the price of the offer: the base price of its type (3000 to 20000) times a factor from ratingUnk and sizeLevelUnk, rounded twice with the float at 0x973AD."
+0x9AC3C,164,133,ratingUnk,int,"0x20336: GenerateShipOffers stores ((sum of 24 sector values / 24) + (sum of 6 conditions / 6)) / 2 here; the ship table's formula at offset 371 divides by 6 and by 5, so the two may not be the same measure."
+0x9AC3C,164,137,sectorHitTypeUnk,char[12],0x2005C: a value 0-4 for each entry of sectorHitUnk (filled from RandomBelow(5)); the purpose is not proven.
+0x9AC3C,164,149,sectorWearTypeUnk,char[12],0x20107: a value 0-4 for each entry of sectorWearUnk (filled from RandomBelow(5)); the purpose is not proven.
+0x9AC3C,164,161,conditionTypeUnk,char[3],0x2027F: a value 0-4 for each of conditionUnk3-5 (filled from RandomBelow(5)); the purpose is not proven.
+0x9AEDC,20,0,destinationPort,int,0x1F6D4: the port the passenger wants; compared with the port in EAX (0x1F6DA) and printed as the port name in the 'grumbling' message (0x1FC55); -1 when the slot is empty.
+0x9AEDC,20,4,goldReward,int,0x1F6EC: added to gold (0xB8A38) and to 0x99620 when the passenger pays; printed in the message.
+0x9AEDC,20,8,tagUnk,char,0x1FAF3: copied when the slot shifts and set to 0xFF when it is emptied; never read for logic in this part.
+0x9AEDC,20,9,tag2Unk,char,0x1FAC9: copied when the slot shifts and set to 0xFF when it is emptied; never read for logic in this part.
+0x9AEDC,20,10,refUnk,int,"0x11792: fild dword ptr [eax*4 + 0x9aee6] in CalcPassengerTons (sub_11775), eax = 5 * index, so the record is 20 bytes; the Psgr line of the tonnage screen (p5B4F4) sums it. p1F2E3 names this offset refUnk and says the code never reads it; this part does."
+0x9AEDC,20,14,turnsAboard,int,0x1FB7E: incremented for each passenger that is not bound for this port; at 4 the passenger leaves.
+0x9AEDC,20,18,kind,char,"0x1F6E3: 0-4 selects the message and the penalty (0 penniless, 1 pleased, 2 warily, 3 prisoner, 4 chest); -1 when empty. The dword read at 0x9AEEB takes this byte of slot 0 as its top byte."
+0x9AEDC,20,19,tag3Unk,char,0x1FB0F: copied when the slot shifts and set to 0xFF when it is emptied; never read for logic in this part.
+0x9AF18,20,0,destinationPort,int,"Slot 3 of the passenger table at 0x9AEDC (same layout as the row there). Written as empty at 0x1FA5E before the slots shift, so the shift copies an empty record into slot 2."
+0x9AF18,20,4,goldReward,int,"Slot 3 of the passenger table at 0x9AEDC (same layout as the row there). Written as empty at 0x1FA64 before the slots shift, so the shift copies an empty record into slot 2."
+0x9AF18,20,8,tagUnk,char,"Slot 3 of the passenger table at 0x9AEDC (same layout as the row there). Written as empty at 0x1FA7D before the slots shift, so the shift copies an empty record into slot 2."
+0x9AF18,20,9,tag2Unk,char,"Slot 3 of the passenger table at 0x9AEDC (same layout as the row there). Written as empty at 0x1FA6C before the slots shift, so the shift copies an empty record into slot 2."
+0x9AF18,20,10,refUnk,int,"Slot 3 of the passenger table at 0x9AEDC (same layout as the row there). Written as empty at 0x1FA71 before the slots shift, so the shift copies an empty record into slot 2."
+0x9AF18,20,14,turnsAboard,int,"Slot 3 of the passenger table at 0x9AEDC (same layout as the row there). Written as empty at 0x1FA77 before the slots shift, so the shift copies an empty record into slot 2."
+0x9AF18,20,18,kind,char,"Slot 3 of the passenger table at 0x9AEDC (same layout as the row there). Written as empty at 0x1FA82 before the slots shift, so the shift copies an empty record into slot 2."
+0x9AF18,20,19,tag3Unk,char,"Slot 3 of the passenger table at 0x9AEDC (same layout as the row there). Written as empty at 0x1FA87 before the slots shift, so the shift copies an empty record into slot 2."
+0x9AF2C,8,0,textureKind,short,"Terrain cell type of the ray hit for the column (B0540 or B0538 + 1, from p1555D). Stored at 0x1B23F. sub_67B9F (p672CE) reads it at 0x67BC8 and 0x67BCC, and sub_67B14 draws the column only when the kind is 1 to 30 (0x67B2A to 0x67B30)."
+0x9AF2C,8,2,textureColumn,short,Column of the terrain strip (u). Stored at 0x1B24E. sub_67B9F (p672CE) reads the high word of the dword at +0 at 0x67BE0 and sub_67B14 uses it as the offset into the strip.
+0x9AF2C,8,4,screenTop,short,First screen row of the column. Stored at 0x1B25E from the wall table. sub_67B9F (p672CE) reads it at 0x67BD5 and passes it to sub_67B14 as the start row.
+0x9AF2C,8,6,textureStep,short,Texture rows per screen row in 8.8 fixed point. Stored at 0x1B26E. sub_67B9F (p672CE) reads it at 0x67BCE and passes it to sub_67B14.
+0x9B9AC,4,0,textureStep,short,"Texture step for a ray distance index (sub_15FEC or sub_15D4F, p1555D). Read at 0x1B266 and copied into the column record at +6 (0x1B26E)."
+0x9B9AC,4,2,screenTop,short,Screen top row for a ray distance index. Read at 0x1B256 and copied into the column record at +4 (0x1B25E).
+0x9CBAC,12,0,rowStep,int,"Row step per ray step, in world units times 256, for each angle 0-1919 (0x15CCE in CastSeaRay)."
+0x9CBAC,12,4,colStep,int,"Column step per ray step, in world units times 256, for each angle (0x15CD5 in CastSeaRay)."
+0x9CBAC,12,8,colPerRow,int,"Column per row for each angle, times 1024, used to get the column of a row and the row of a column (0x15DCE in CastVerticalWallRay). Owned by this part."
+0xA25AC,8,0,portIndex,int,"The port index of entry j, at 8 times j: CollectPortBuyPrices writes it at 0x290EE and CollectPortSellPrices at 0x29220."
+0xA25AC,8,4,listPrice,int,The price that the entry is sorted by: CollectPortBuyPrices writes it at 0x29196 and CollectPortSellPrices at 0x295AF; ComparePortPrices takes its address at 0x295DD and 0x295EE.
+0xA279C,4,0,spriteScaleUnk,short,"0x368F5 (InitDistanceTables) stores 32 / distance, the low word of the dword that DrawVisibleObjects (p1555D, 0x15AF5) reads as spriteYUnk; its purpose is not proven."
+0xA279C,4,2,spriteY,short,"0x3690C (InitDistanceTables) stores 68 - 32 / distance, the high word that DrawVisibleObjects (p1555D, 0x15AF5) uses as the ship sprite y."
+0xA399C,12,0,index,int,"Ship index (kind 0) or shot index (kind 1) of the slot, -1 when empty; sub_3909A (p38D53) fills it and DrawVisibleObjects clears it after drawing (0x1558C)."
+0xA399C,12,4,kind,int,"0 means a ship in the Ship table at 0xAFD1C, nonzero a shot in the table at 0xB0692 (0x1559B: cmp dword ptr [eax+0xa39a0], 0)."
+0xA399C,12,8,distance,int,Sort key of the slot: the distance set by sub_3909A (compared at p38D53 0x39178); DrawVisibleObjects sets it to -1 when the slot is cleared (0x15B2C).
+0xA3AF4,70,0,message,char[70],0x5A674 (DrawEventsLogPage) passes the address of gossip entry i (0xA3AF4 + 70 * i) to the text drawer as the line text; 0x5A6A8 does the same for entry i + 1.
+0xADCEC,2,0,port,char,"0x2A71B (ShowPortInfoAt) takes the top byte of the dword at 0xADCE9 plus 2i as the port of event i, which is this byte at offset 0."
+0xADCEC,2,1,eventType,char,0x2A728 (ShowPortInfoAt) reads the byte at offset 1 as the event type: 5 is raided by pirates and 6 is under attack.
+0xADD04,4,0,shotSpriteScaleUnk,short,"0x36947 (InitDistanceTables) stores 8 / distance, the low word of the dword that DrawVisibleObjects (p1555D, 0x15C43) reads for shots; its purpose is not proven."
+0xADD04,4,2,shotSpriteY,short,"0x3695E (InitDistanceTables) stores 85 - 8 / distance, the high word that DrawVisibleObjects (p1555D, 0x15C43) uses as the shot sprite y."
+0xAF150,46,0,mapX,int,0x20E1C (ConfirmBuyChart) reads the int at offset 0 as the sea map row of a port; sub_21F25 (p217DE) also reads it at 0x21F9A.
+0xAF150,46,4,mapY,int,0x20E2A (ConfirmBuyChart) reads the int at offset 4 as the sea map cell of a port.
+0xAF150,46,8,portIndex,int,"the port's own index 0-61, written from ebx in the pcoords loop."
+0xAF150,46,12,revealed,int,0x20E7B (ConfirmBuyChart) sets the int at offset 12 to 1 for a port inside a bought chart whose reveal level passes; sub_35046 (p35046) sets it at 0x35286.
+0xAF150,46,16,region,unsigned char,"0x22292 (PlayPortMusic) reads the byte at offset 16 with mov al, byte ptr [eax*2+0xaf160], and cmp al, 5 with ja shows it is unsigned; LoadPortScene reads it at 0x22358 with cmp al, 6 and ja. Values 0 to 6 select the region sets."
+0xAF150,46,17,portName,char[20],"0x258E5: add eax, 0x11 gives the port name, which is the first %s of the format '%s - %s - %s' (sprintf at 0x258F3). The 29 bytes are the rest of the 46-byte record, not a proven string length."
+0xAF150,46,37,eventKind,unsigned char,"0x23546 compares it with 6 (unsigned ja) and jumps to the first-visit event; 0x2352D uses it as the index into g_eventKindSeenUnk (through the dword at AF172, whose top byte is this byte). p33DAB writes it and p6010D compares it between ports."
+0xAF150,46,38,panelGoodUnk,int,"0x2A7BE (ShowPortInfoAt) reads the int at offset 38 as a good index, named with sub_5843F, or shows None when it is -1."
+0xAF150,46,42,panelGoodBUnk,int,"0x2A7EF (ShowPortInfoAt) reads the int at offset 42 as a second good index, shown only when it is not -1."
+0xAFC98,22,0,capacityUnk,int,"0x35567 writes 300 into class 0; 0x35571, 0x3557B, 0x35585, 0x3558F and 0x35599 write 150, 500, 350, 700 and 600 into classes 1 to 5. The purpose is not proven."
+0xAFC98,22,4,altSailSpeedUnk,char,"0x353EC (ApplyCaptainNameCheat) copies it to 0xB89EB (g_playerSailSpeedUnk in p14377, the speed used when the flag at 0x97362 is set); written 8, 10, 7, 9, 6 and 8 at 0x355A5 and the same offset of the other classes."
+0xAFC98,22,5,sailSpeedUnk,char,"0x353DC (ApplyCaptainNameCheat) reads the dword at offset 2 and uses its top byte, this byte, as the speed for g_playerSailSpeed (0x350C5, 0x353E6); written at 0x355D1 for class 0. Same Unk name as the ship field sailSpeedUnk in p14377."
+0xAFC98,22,6,maxCannonsPerBattery,char,"DrawShipClassPanel reads the dword at 0xAFC9B + 22 * class at 0x3FC39 to 0x3FE10 and keeps its top byte, the byte at 0xAFC98 + 22 * class + 6, as the max count of each battery; p33DAB reads the same byte at 0x34E92 for the player's class."
+0xAFC98,22,7,cannonCountUnk,int,"0x35623 writes 6 into class 0; 0x35628, 0x3562D, 0x35637, 0x35646 and 0x3564C write 6, 20, 16, 24 and 24 into classes 1 to 5. The purpose is not proven."
+0xAFC98,22,11,crewCapacity,int,"0x4A27E (TakeOfferedShip): cmp ebx, dword ptr [eax*2 + 0xafca3]; the crew counts at 0xB8B02, 0xB8B06 and 0xB8B0A are cut one at a time while their total is above it. Same bytes as the crewCapacity row at base 0xAFCA3 (p3985E); p35046 calls them hullMaxUnk."
+0xAFC98,22,15,crewRequiredUnk,char,"0x35688 writes 24 into class 0; 0x3568F, 0x35696, 0x3569D, 0x356A4 and 0x356AB write 28, 36, 40, 52 and 60 into classes 1 to 5. Same name as p1B10F and p17797, which use base 0xAFCA4 with offset 3 for the same byte."
+0xAFC98,22,16,crewWage,char,"0x356B4 writes 3 into class 0; 0x356BA, 0x356C2, 0x356C8, 0x356D0 and 0x356D6 write 3, 2, 2, 1 and 1 into classes 1 to 5. Same name as p18B64, which uses base 0xAFC9E with offset 10 for the same byte."
+0xAFC98,22,17,factorUnk,float,"0x356E1 writes 0x3F800000 (1.0) into class 0, and 0x356E7, 0x356F2, 0x356F7, 0x35701 and 0x35707 write 1.0, 0.75, 0.75, 0.5 and 0.5 into classes 1 to 5. The type is from the bit patterns; no reader in the code proves it."
+0xAFC98,22,21,tierUnk,char,"0x3570D writes 1 into class 0; 0x35713, 0x3571B, 0x35721, 0x35729 and 0x3572F write 1, 2, 2, 3 and 3 into classes 1 to 5. The purpose is not proven."
+0xAFC9E,22,10,crewWage,char,Byte 10 of the 22-byte type record at 0xAFC9E (address 0xAFCA8 + 22 x type): 0x18E05 reads it for the ship's type and 0x18E9C for the player's ship; sub_35046 (p35046) writes the table at 0x356B4.
+0xAFCA3,22,0,crewCapacity,int,"Crew limit of the ship class, 100, 100, 200, 200, 250 and 300 for classes 0-5 (written by sub_35046 at 0x35657 to 0x3567E). RunCrewHireScreen (0x3A0F2, 0x3A13C, 0x3A18A) hires one more only while the crew on board plus the hire count is below it. The class is the top byte of 0xB89DA. Other parts use base 0xAFCA4 for the byte at offset 4 here (their crewRequiredUnk at offset 3); this row uses base 0xAFCA3 because the dword compare starts there."
+0xAFCA4,22,3,crewRequiredUnk,char,"0x184F3 reads the dword at 0xAFCA4 plus 22 times the ship's type; its top byte (offset 3) is halved at 0x184FD and compared with the crew estimate at 0x184FF in UpdateHostileShips. p1B10F names it the crew a class needs, so the use here fits; the spawn code reads the int at 0xAFCA3, one byte before this base (offset 11 of the 22-byte records from 0xAFC98), at 0x4F08C."
+0xAFCA4,22,9,repairPriceUnk,char,"0x42DEA (RepairAllAtPort): movsx ax, byte ptr [ebx*2 + 0xafcad] with ebx = 11 * class, so the record is 22 * class, class = top byte of 0xB89DA. The base 0xAFCA4 is the one of crewRequiredUnk (p1B10F, p2FB93); p35046 uses 0xAFCA3 for crewCapacity, so the base of this 22-byte table is not agreed yet."
+0xAFD1C,469,0,shipType,unsigned char,"0x17C6B (GetShipRatingBonusUnk) reads the byte; the dword at 0xAFD19 read at 0x17EFB has it as its top byte; 0xFF marks an empty slot, written at 0x18569. p2559B proves the unsigned compare (ja), while this unit's reads are signed; the spawn writes RandomBelow(3) or RandomBelow(6) at 0x4ECBD."
+0xAFD1C,469,1,listedUnk,char,1 while the ship is in the visible-object list this frame: set by the ray casts at 0x15E75 and cleared when DrawVisibleObjects draws the ship (0x15697).
+0xAFD1C,469,2,heading,char,"0x503AE (caller sub_4FF39, p4FF39): mov ebx, dword ptr [eax+0xafd1b]; sar 0x18 gives byte 2, passed as heading to CalcShipMoveDelay."
+0xAFD1C,469,3,headingFine,int,"Heading in 1920 units to a circle, set to 20 by InitShipNearPlayer at 0x4E536; the int that p163AF calls heading."
+0xAFD1C,469,7,targetHeading,int,"4FB29 stores the bearing that CalcShipTargetHeading (sub_4FA79) computes (mov dword ptr [edx+0xafd23], eax); 4ECF5 clears it at spawn. p643E0 copies it to headingFine at 0x65E86."
+0xAFD1C,469,11,distance,int,"Distance from the view origin in world units, set by sub_3909A (p38D53, 0x39127); DrawVisibleObjects adds 20 to it on each draw, capped at 1150 (0x15A9B), which the code does not explain."
+0xAFD1C,469,15,worldRow,int,"Row position in world units (64 per sea cell), measured from the view origin row at 0x97366 (0x155D5); owned by p4FF39."
+0xAFD1C,469,19,worldCol,int,"Column position in world units, measured from the view origin column at 0x9736A (0x155BB); owned by p4FF39."
+0xAFD1C,469,23,worldRowFine,int,"0x3136D stores worldRow shifted left by 8, a position in 1/16384 cell (the cell is worldRow shifted right by 6)."
+0xAFD1C,469,27,worldColFine,int,"0x3137C stores worldCol shifted left by 8, the same as worldRowFine for the column."
+0xAFD1C,469,47,mapX,int,"Sea map row of the ship: worldRow shifted right 6, written at 0x4E9F1 (the field at 0xAFD4B)."
+0xAFD1C,469,51,mapY,int,"Sea map column of the ship: worldCol shifted right 6, written at 0x4EA00 (the field at 0xAFD4F)."
+0xAFD1C,469,55,useAltSpeedUnk,char,"0x15363: cmp byte ptr [edx + 0xafd53], 0 (nonzero selects altSailSpeedUnk)."
+0xAFD1C,469,56,hullUnk,float,0x15349: fsub dword ptr [edx + 0xafd54].
+0xAFD1C,469,60,hullMaxUnk,int,0x1533F: fild dword ptr [edx + 0xafd58].
+0xAFD1C,469,64,targetMapX,int,"0x311AF writes the map row the ship steers to: its own map row plus a random 0 to 39, minus 20 (0x31171 to 0x31184)."
+0xAFD1C,469,68,targetMapY,int,"0x311B5 writes the map column the ship steers to, chosen the same way as targetMapX."
+0xAFD1C,469,72,isStationaryUnk,char,"0x31146 tests it: when nonzero (jne at 0x3114D) the ship keeps its target, so no new one is chosen."
+0xAFD1C,469,73,targetShipUnk,char,Set to -1 by InitShipNearPlayer at 0x4E573; the purpose is not proven (sub_4EC20 in p4EC20 also writes -1).
+0xAFD1C,469,74,nation,unsigned char,0x1813B (SimulateShipEncounters) reads the top byte of the dword at 0xAFD63; p2559B proves 0 to 5 with an unsigned compare and names it nation; the spawn sets it to RandomBelow(5) at 0x4ED4D.
+0xAFD1C,469,75,sectorHitUnk,int[12],"0x175AF (sub_163AF): cmp dword ptr [eax+0xafd67], 0x64 in the loop over cl 0 to 11 (index cl*4), so an array of twelve ints. The 12 switch cases (0x1673F to 0x1745A) add RandomBelow(26)+20, times the class and level factors, to three neighbouring entries chosen by the wind-relative sector; each is capped at 100 at 0x175B8."
+0xAFD1C,469,123,sectorWearUnk,int[12],"0x175D9 (sub_163AF): cmp dword ptr [eax+0xafd97], 0x64 in the same loop, so the second array of twelve ints. The same three-entry cases add RandomBelow(11)+5, times the factors, to it; capped at 100 at 0x175E2."
+0xAFD1C,469,171,conditionUnk0,int,"0x1530F: mov eax, dword ptr [edx+eax*4+0xafdc7], a loop over three ints with stride 4 (offsets 171, 175, 179)."
+0xAFD1C,469,175,conditionUnk1,int,0x1530F: the second int of the loop at 0xAFDCB.
+0xAFD1C,469,179,conditionUnk2,int,0x1530F: the third int of the loop at 0xAFDCF.
+0xAFD1C,469,183,mastDamage,int[3],"Mast damage of the ship, index random(3). ApplyShotDamage adds the part of a sail-or-mast hit to it at 0x26AEA. Matches the 'Mast' sections (repair indexes 36-38)."
+0xAFD1C,469,195,cannonCount,int,"0x2F197: cmp edx, dword ptr [ebx+eax+0xafddf] with group k at 195+13k (group 0 shown): the cannon count of a ship's battery, the loop bound of FireShipBattery."
+0xAFD1C,469,199,ammoType,int,"0x2EF9C: mov dl, byte ptr [edx+eax+0xafde3] (group k at 199+13k) reads the battery's ammo type; p26534 writes it as a dword."
+0xAFD1C,469,203,reloadTicksLeft,int,"0x2EFFD: mov ecx, dword ptr [eax+0xafde7] (group k at 203+13k): FireShipBattery returns when it is above 0 or -1; set at 0x2F0DC."
+0xAFD1C,469,207,batteryMannedUnk,char,"0x4DE7D (ReleaseBatteryCrewUnk) tests the byte at 0xAFDEB + 13 * cl (battery cl, offset 207+13k); 0x4DE88 clears it. p4DF11 sets it to 1 for a battery with a valid type and clears it when the crew is short (0x4E014, 0x4E0C3, 0x4E132); p55EE9 clears it at 0x56E02."
+0xAFD1C,469,299,ratingRowUnk,char,0x17CDB (GetShipRatingBonusUnk) reads the top byte of the dword at 0xAFE44 and uses it as the row index of the 24-byte table at 0x99564; the spawn writes it at 0x4EDD1.
+0xAFD1C,469,300,levelUnk,unsigned char,"0x164B5 (sub_163AF): mov al, byte ptr [eax+0xafe48], then cmp al, 4 and ja, so unsigned. Levels 0 to 4 scale the hits by 1.25, 1.0, 0.9, 0.8 or 0.75 (jump table at 0x1636B), the same table as sub_162BB; p26534 compares it with 0 to 4 at 0x2688E to 0x2691E."
+0xAFD1C,469,301,apprenticeCount,int,"Apprentices of the ship (crew group weighted 1 in sub_4DF11). ApplyShotDamage takes casualties from it on the third roll, at 0x26630. The same group as the player's 'Apprentices:' count B8B02 in p5AAA8."
+0xAFD1C,469,305,soldierCount,int,Soldiers of the ship (crew group weighted 2). ApplyShotDamage takes the first crew casualties from it at 0x26588. The same group as the player's 'Soldiers:' count B8B06 in p5AAA8.
+0xAFD1C,469,309,sailorCount,int,Sailors of the ship (crew group weighted 2). ApplyShotDamage takes the second crew casualties from it at 0x265DC. The same group as the player's 'Sailors:' count B8B0A in p5AAA8.
+0xAFD1C,469,313,armedApprenticeCount,int,"0x52B5B reads it into the strength total with mov eax, dword ptr [eax+0xafe55]; it is not printed. sub_52BF9 (p52BF9) zeroes it at 0x52C60 and counts it at 0x52D41 while small arms are left, up to apprenticeCount, after the soldiers and the sailors took theirs."
+0xAFD1C,469,317,armedSailorCount,int,"0x52B4F adds it to the strength total (add edx, dword ptr [eax+0xafe59]); it is not printed. sub_52BF9 (p52BF9) zeroes it at 0x52C66 and counts it at 0x52D13, up to sailorCount, after the soldiers took their small arms."
+0xAFD1C,469,321,armedSoldierCount,int,"0x52B41 adds it to the strength total, which 0x52B47 doubles together with soldierCount; it is not printed. sub_52BF9 (p52BF9) zeroes it at 0x52C6C and counts it at 0x52CE5, up to soldierCount, first of the three groups to take smallArms."
+0xAFD1C,469,325,skillUnk,char,Random 1 to 100 at 0x4E643; the purpose is not proven.
+0xAFD1C,469,326,health,int,"0x527C3 reads it with mov edx, dword ptr [eax+0xafe62] and prints it on the Health row at x 248, y 182 as sickly (below 11), very Poor, Poor, Mediocre, good, very good or Excellent (below 101); the left value is the global at 0xB8B1C (0x52717). A value of 101 or more writes no word (the jump at 0x5282C skips it), so the draw at 0x52857 uses whatever the buffer held. Whether this is the crew's health is not proven; the hull is another field (offset 56 in p14377)."
+0xAFD1C,469,330,morale,int,"4EF00 writes RandomBelow(76) plus 25, 25 to 100 (mov dword ptr [edx+0xafe66], eax); p520F8 draws it on the Morale row at 0x52681 with the words Mutinous (below 11) to Excellent (below 101), the same thresholds p2E212 uses at 0x2F049 for its reload factor (named gunnerySkillUnk there)."
+0xAFD1C,469,334,value334Unk,char,Set to 6 at 0x4E55F; the purpose is not proven.
+0xAFD1C,469,335,value335Unk,char,Set to 20 at 0x4E566; the purpose is not proven.
+0xAFD1C,469,336,baseSailSpeedUnk,char,Copy of sailSpeedUnk made by InitShipNearPlayer at 0x4E8A4; p4FF39 reads it at 0x4FF60.
+0xAFD1C,469,337,sailSpeedUnk,char,"0x15376: movsx ax, byte ptr [edx + 0xafe6d]; also 0x153B9 for the scaled value."
+0xAFD1C,469,338,altSailSpeedUnk,char,"0x1536C: movsx ax, byte ptr [edx + 0xafe6e]."
+0xAFD1C,469,339,value339Unk,char,"Set to 5 at 0x4E897; the purpose is not proven. The dword at 0xAFE6F is read as stateTimer (p1555D), so this byte is a separate field."
+0xAFD1C,469,340,value340Unk,char,Zeroed by InitShipNearPlayer at 0x4E540; the purpose is not proven.
+0xAFD1C,469,341,stateUnk,char,"Ship state 0-3: states 1 and 2 are set by the shot code in p2E212 (0x2EF29, 0x2EF32) and state 3 by p4EC20 (0x4F9C5); DrawVisibleObjects draws a state icon for 1 and 2 (0x158FA)."
+0xAFD1C,469,342,stateTimer,char,Countdown of the state: sub_18365 (p17797) decrements it (0x184A7) and resets the state at 0. DrawVisibleObjects reads it as the top byte of the dword at 0xAFE6F (0x1591F) and uses it as the sprite index of the state icon.
+0xAFD1C,469,343,stateDelayUnk,char,"Second countdown of the state: set by p2E212 and p4EC20, decremented by sub_18365 (p17797, 0x18473) while nonzero; DrawVisibleObjects tests it for zero (0x15903)."
+0xAFD1C,469,344,altSpriteUnk,char,Flag that selects the alternative state icon (0x8E or 0x57 instead of 0x8C or 0x68) in DrawVisibleObjects (0x1590C); set to 1 by p26534 (0x26B4F).
+0xAFD1C,469,345,value345Unk,char,Set to 1 at 0x4E558; the purpose is not proven (sub_4EC20 also writes it).
+0xAFD1C,469,346,savedSeaCellUnk,int,0x240EF saves the sea-map cell byte under the ship before 0x24113 marks the cell with 100 plus the ship index; the write to AFE76 is owned by p4FF39.
+0xAFD1C,469,350,slotUnk,char[8],"0x24DC7 (RunCaptainDialog): mov eax, dword ptr [edx+eax+0xafe77] with edx = 0 to 7 reads the signed byte at 350+i; -1 marks an empty slot. sub_4EC20 (p4EC20) compares RandomBelow(62) values with these slots at 0x4F232. The count of filled slots goes to DrawCaptainDialog in EBX, which never reads EBX."
+0xAFD1C,469,358,slotExtraUnk,char[8],"Owned by p4EC20. 4F2B5 sets the eight bytes to -1 at spawn (mov byte ptr [edx+eax+0xafe82], bl, eight times); no reader in this unit."
+0xAFD1C,469,366,chartIndex,char,"0x24B81 (DrawCaptainDialog): mov edx, dword ptr [esi+0xafe87] then sar edx, 0x18 reads the top byte at offset 366 as the chart index, 0 to 19 (sub_4EC20 draws it with RandomBelow(20)) or -1 for no chart; the chart's name is at 0x9928C + 36 * index + 16. 0x25222 (RunCaptainDialog) writes -1 there when the chart is sold."
+0xAFD1C,469,367,chartCost,int,"0x24BF5 (DrawCaptainDialog): mov edx, dword ptr [esi+0xafe8b] is printed as COST:%d; 0x251D5 (RunCaptainDialog) compares it with the gold at 0xB8A38, and 0x25216 and 0x2521C add it to expense1Unk (0x995F0) and subtract it from the gold."
+0xAFD1C,469,371,ratingUnk,int,"0x17C79 reads it in GetShipRatingBonusUnk and 0x1848D compares it with 1 in UpdateHostileShips; p1F2E3 stores the ship's rating here at 0x1FF0F, and the spawn writes 0 at 0x4ED7F."
+0xAFD1C,469,375,ammoType,char,"0x2EFA7: mov dl, byte ptr [eax+0xafe93] selects the ship's stock: 0 Round, 1 Chain, other values Grape."
+0xAFD1C,469,376,roundAmmo,int,"0x2F138: sub dword ptr [ebx+0xafe94], eax takes one cannon's ammo from the ship's round stock when its ammo type is 0."
+0xAFD1C,469,380,chainAmmo,int,"0x2F145: sub dword ptr [ebx+0xafe98], eax takes one cannon's ammo from the ship's chain stock when its ammo type is 1."
+0xAFD1C,469,384,grapeAmmo,int,"0x2F159: sub dword ptr [ebx+0xafe9c], eax takes one cannon's ammo from the ship's grape stock for the other ammo types."
+0xAFD1C,469,388,broadsideAUnk,int,"Sum of batteryPowerUnk over the manned batteries 0 to 3, computed by AssignShipCrew at 0x4E2B1 to 0x4E304; zeroed there at 0x4E29E and by InitShipNearPlayer at 0x4E79F."
+0xAFD1C,469,392,broadsideBUnk,int,"Sum of batteryPowerUnk over the manned batteries 4 to 7, computed by AssignShipCrew at 0x4E319 to 0x4E36C; zeroed there at 0x4E2A4 and by InitShipNearPlayer at 0x4E7A5."
+0xAFD1C,469,397,smallArms,int,0x51C5F (ResolveBoardingRound) lowers it when a boarding party member of the ship dies; 0x51DFB tests it for below 0; sub_52BF9 (p52BF9) starts the party from it at 0x52CD6; the spawn writes it at 0x4E615 (p4DF11) and 0x4EF13 (p4EC20). Owned by p512A8.
+0xAFD1C,469,401,value401Unk,char,Zeroed by InitShipNearPlayer at 0x4E61D; the purpose is not proven.
+0xAFD1C,469,402,value402Unk,char,Zeroed by InitShipNearPlayer at 0x4E625; the purpose is not proven (sub_4F91C in p4EC20 sets it to 1).
+0xAFD1C,469,403,isSailingUnk,char,"0x5500D: cmp byte ptr [eax + 0xafeaf], 0 in ShipWinsSpeedRoll: nonzero adds the ship's GetShipSailSpeed to its roll. p55EE9 sets it to 1 (0x55FD7) and sub_4DF11 clears it when the sailing crew is short (0x4DFA5, 0x4DFCF)."
+0xAFD1C,469,404,gold,int,0x18DE2 reads it and adds the income of SettleShipGold; 0x18E1A stores the income minus the crew wages.
+0xAFD1C,469,408,sailCrew,int,"Crew that sails the ship: set to the class crewRequiredUnk at 0x4DFAB when the crew suffices, zeroed at 0x4DF66 and 0x4DF77. Same meaning as g_playerCrew (B8CFB) for the player."
+0xAFD1C,469,412,gunCrewUnk,int,0x4DEB0 (ReleaseBatteryCrewUnk) subtracts the released battery's crew need from the int at 0xAFEB8 (offset 412); p4DF11 adds each manned battery's need to it at 0x4E0B9 and 0x4E128.
+0xAFD1C,469,416,crewCount,int,"0x18E0F multiplies it by the type's crewWage, as SettleShipGold does from 0x18E05."
+0xAFD1C,469,420,sightingPendingUnk,char,"4EC88 sets it to 1 at spawn (mov byte ptr [edx+0xafec0], cl); p4FF39 tests it at 0x50D70 and asks the sighting question (AskInvestigateShip) when it is 1."
+0xAFD1C,469,421,combatSlotUnk,char,-1 when the ship has no combat slot: sub_4EC20 writes -1 at 0x4EEC4 and a value from RandomBelow(7) at 0x4F5FB; UpdatePassingShip reads this byte as the top byte of the dword at 0xAFEBE at 0x50C80.
+0xAFD1C,469,422,isPirate,char,"0x1810F tests it for 0 in SimulateShipEncounters; the spawn clears it at 0x4EC80, and p2559B reads it as the pirate flag at 0x260A1."
+0xAFD1C,469,423,supply0Unk,int,"4EF51 sets RandomBelow(50) at spawn (mov dword ptr [edx+0xafec3], eax); p65EC8 subtracts from it at 0x66A7E and 0x66BBC."
+0xAFD1C,469,427,supply1Unk,int,"4EF61 sets RandomBelow(50) at spawn (mov dword ptr [edx+0xafec7], eax); p65EC8 subtracts from it at 0x66A69 and 0x66BA7."
+0xAFD1C,469,431,supply2Unk,int,"4EF71 and then 4EFA1 set RandomBelow(50) at spawn (mov dword ptr [edx+0xafecb], eax, twice); p65EC8 subtracts from it at 0x66AF5 and 0x66C24."
+0xAFD1C,469,435,supply3Unk,int,"4EF91 sets RandomBelow(50) at spawn (mov dword ptr [edx+0xafecf], eax); p65EC8 subtracts from it at 0x66AE0 and 0x66C12."
+0xAFD1C,469,439,supply4Unk,int,"4EF81 sets RandomBelow(50) at spawn (mov dword ptr [edx+0xafed3], eax); p65EC8 subtracts from it at 0x66ACB and 0x66C00."
+0xAFD1C,469,443,supply5Unk,int,"0x6656D reads the Meat stock (good 3, unit price 30) and 0x66AB6 and 0x66BEE subtract the tons from it; 0x66ABC and 0x66BF4 add 500 per ton to the player's meat counter at 0xB8B54. No name was in the files; supply5Unk follows the supply0Unk to supply4Unk pattern of p4EC20."
+0xAFD1C,469,447,progressUnk,int,"-1 when unset, otherwise a counter that p512A8 raises from 0 to 64 (0x51978, 0x519BC); DrawVisibleObjects draws the blink marker when it is nonzero (0x15774)."
+0xAFD1C,469,451,scaledSailSpeedUnk,float,0x153D1: fstp dword ptr [edx + 0xafedf] (written only).
+0xAFD1C,469,455,combatState,char,"0x54796: mov al, byte ptr [eax + 0xafee3] in DrawAutocombatScreen, then cmp al, 3 and ja: unsigned, 0 ATTACKING, 1 BOARDING, 2 EVADING, 3 SUNK. 0x548B6 tests for 1 to draw the boarding bar; p55EE9 writes 1 and 3 to it."
+0xAFD1C,469,456,canFireUnk,char,"4ED87 clears it at spawn (mov byte ptr [edx+0xafee4], ah); FireShipBroadside returns when it is 0 (4F94C), and p512A8 writes it (51790 to 5182D)."
+0xAFD1C,469,457,playerContactCount,int,Count of attempts to move onto the player's cell: incremented at 0x50295 and cleared at 0x508ED; more than 9 (signed compare at 0x508C1) makes UpdateEngagedShip board the ship when it is within 3 cells.
+0xAFD1C,469,461,rollUnk,char,"Owned by p4EC20. 4ED97 stores RandomBelow(100) at spawn (mov byte ptr [edx+0xafee9], al); no reader in this unit."
+0xAFD1C,469,462,fireSideUnk,char,"4F968 reads it (mov bl, byte ptr [eax+0xafeea]): 1 fires batteries 4 to 7 and 2 fires batteries 0 to 3 in FireShipBroadside; p512A8 writes it at 0x516AD and 0x516BA."
+0xAFD1C,469,463,engagedUnk,char,"0x18102 tests it for 0 in SimulateShipEncounters; it is set to 1 at 0x18126, 0x181B2 and 0x1825F, and the spawn clears it at 0x4EC7A."
+0xAFD1C,469,464,nearEngagedShipUnk,char,"1 when an engaged ship is within 2 cells of this ship on both axes (under 128 units): set at 0x50683, cleared at 0x505F3, and when it is set state 1 does not turn (0x50966)."
+0xAFD1C,469,465,engageTicksUnk,int,"0x2F434: mov dword ptr [eax+0xafeed], 0x2ee sets 750 when FireShipBattery's shot reaches the player; FireCannonBattery sets it at 0x2ED09 for a ship it hits."
+0xAFDDF,13,0,countUnk,int,Gun count of cannon battery k of the ship (8 batteries of 13 bytes from 0xAFDDF). ApplyShotDamage decrements it at 0x26D1D on rolls 8-9. sub_4DF11 sets it to 3 at 0x4E771 when the ship is made. Same field name as p41721.
+0xAFDDF,13,4,shotTypeUnk,int,"Shot type of cannon battery k of the ship, -1 when the battery is empty. ApplyShotDamage writes -1 to it at 0x26D3A when the battery loses its last gun; sub_4DF11 sets it at creation at 0x4E74F, from the top byte of the int at 0xAFE44."
+0xAFDDF,13,8,timerUnk,int,Timer of cannon battery k of the ship. ApplyShotDamage tests it against -1 at 0x26D14 and sets it to -1 with the battery at 0x26D3A; sub_4DF11 sets it to 0 at creation (0x4E758). Same field name as p41721.
+0xAFDDF,13,12,manned,char,"1 while the battery has crew: set at 0x4E014 when it has a cannon type, cleared at 0x4E0C3 and 0x4E132 when the crew is short; read at 0x4E08C, 0x4E0FB and 0x4E242 (AFDEB is a star of info.txt)."
+0xB0590,5,0,eventKind,unsigned char,"0x67368 (sub_672CE, p672CE): cmp al, 6 / ja reads it unsigned; 0 no event, 1-3 ApplyRegionShortage, 4 ApplyEventGoodsEffects, 5 ApplyPortShortage, 6 FinishPortEventUnk, 0xFF free, when sub_672CE calls RollEventSlot; written here at 0x13043 and 0x13057."
+0xB0590,5,1,countdown,char,"0x1325A: mov byte ptr [edx+eax*4+0xb0591], bl, set by RollEventSlot to RandomBelow(4)+3 (3-6 turns); sub_672CE (p672CE) subtracts one each turn and frees the slot below 1."
+0xB0590,5,2,port,char,"0x13068: mov byte ptr [edx+0xb0592], al; kinds 1-4 store RandomBelow(8), a region 0-7 whose row is in g_regionPortTable, not a port; kinds 5-6 store RandomBelow(62) at 0x13832 and 0x13901, a port 0-61 of the port table at 0xB0814."
+0xB0590,5,3,eventType,unsigned char,"0x13BA2: cmp al, 3 / jb in ApplyRegionShortage; codes 0,1,2,3,5,11,13,14 name the good that changes, and 0x63 means no type (kinds 5 and 6)."
+0xB0590,5,4,secondEventType,unsigned char,"0x1302D: mov byte ptr [edx+0xb0594], 0xff sets it to none when a slot is rolled; ApplyRegionShortage reads it at 0x13B9B (cmp unsigned at 0x13BA2) and applies it as a second type when it is not 0xFF."
+0xB0694,23,0,listedUnk,char,1 while the shot is in the visible-object list: set by CastVerticalWallRay at 0x15ED1 and cleared when DrawVisibleObjects draws the shot (0x15C2C).
+0xB0694,23,1,spriteIndex,char,Sprite index of the shot into g_shotSprites: sub_67CE3 (p672CE) checks it against the list total. DrawVisibleObjects reads it as the top byte of the dword at 0xB0692 (0x15C55). Written by p2E212 and p66DDC.
+0xB0694,23,2,inUse,char,"0x2EA04: mov byte ptr [eax+0xb0696], 1 at launch; a slot with 0 is free (test at 0x2E9F6); cleared at 0x2EAD3 when the landing cell already holds a shot (150-153)."
+0xB0694,23,3,worldRow,int,"Row of the shot in world units, moved by the shot code of p2E212 (0x15B6B); written by p2E212 and p66DDC."
+0xB0694,23,7,worldCol,int,Column of the shot in world units (0x15B51); written by p2E212 and p66DDC.
+0xB0694,23,11,cellValue,int,"0x2EC28: mov dword ptr [eax+0xb069f], edx stores the sea cell value (a byte) at the landing point."
+0xB0694,23,15,distance,int,"Distance from the view origin, set by sub_3909A (p38D53, 0x392A0) and capped at 1151 (0x15C10)."
+0xB0694,23,19,delayUnk,int,Countdown: DrawVisibleObjects draws the shot only when it is 0 or less (0x15B44). p2E212 sets it to 10 plus B04CC at spawn. The 4-byte int runs 2 bytes into the next record.
+0xB07C2,5,0,bankBalance,int,"DrawBankScreen reads the balance of nation n here at 0x1F162 (address 0xB07C2 + 5 * n, n from offset 65 of the port); sub_1F2E3 changes it by the unit amount at 0x1F3EB and takes the same amount from the gold at 0x1F3F2; the byte at offset 4 is not used here."
+0xB07C2,5,4,bankRate,char,"UpdateBankRatesUnk reads it at 0x3857E (movsx), changes it between 0x38609 and 0x38622 and clamps it at 0x38630 and 0x38647 with signed compares to 3 and 12; DrawBankScreen does not read it."
+0xB07E0,17,0,destinationPort,int,"0x3C54B (ShowPassengerTalk) reads the dword at offset 0 as the destination port index, which it multiplies by 519 to reach the port record at 0xB0814."
+0xB07E0,17,4,goldReward,int,0x3CC47 prints the dword at offset 4 as the gold the passenger offers; 0x3D4B0 copies it to the aboard table.
+0xB07E0,17,8,variantUnk,unsigned char,"0x3C610 reads the byte at offset 8 and tests it with unsigned jb and jbe to pick one of three text variants for kinds 0, 1 and 2; its purpose beyond that is not proven."
+0xB07E0,17,9,good,char,"0x3C86B reads the dword at 0xB07E6 and takes its top byte (sar 24, byte 9), the cargo good passed to sub_5843F to name it; 0x3D4BD copies the byte."
+0xB07E0,17,10,tons,int,0x3CB12 prints the dword at offset 10 as the tons of cargo; 0x3D468 adds it to the tonnage limit check.
+0xB07E0,17,14,kind,char,"0x3C603 compares the byte at offset 14 with 0 to 4 (the kinds); it is -1 when the slot is empty, as p1F2E3 notes for the aboard copy."
+0xB07E0,17,15,tag3Unk,char,0x3D4F1 copies the byte at offset 15 to offset 19 of the aboard record; no other read in this part.
+0xB07E0,17,16,available,char,"0x3D622 writes 0 when the captain takes the passenger aboard (RunPassengerOffer); nonzero means still offered, and p3EB51 tests it before a click on the slot (0x3F23A for slot 0, 0x3F28A for slot 1)."
+0xB0802,3,0,portIndex,char,"0x238DE reads the top byte of the dword at B07FF+3k, which is person k's portIndex, and compares it with the port; 0x242A1 compares person k's portIndex with -1."
+0xB0802,3,1,variantUnk,char,0x3DFAA (sub_3DB07 in p3D78F) reads the byte at offset 1 of each person record as the variant.
+0xB0802,3,2,kind,unsigned char,0x3DB2C (sub_3DB07 in p3D78F) reads the byte at offset 2 of each person record; 0x3DB32 compares it with 5 using unsigned ja.
+0xB0814,519,0,name,char,"0x1FC68: the record address is printed with %s as the port name in the passenger message; only the first char is typed here, the length is not proven."
+0xB0814,519,21,revealLevelUnk,int,0x20E6C (ConfirmBuyChart) reads the int at offset 21 of a port and compares it with g_chartLevel at 0x20E72.
+0xB0814,519,25,chartList,int[7],0x206B9 (DrawCharthouseScreen) reads element j at offset 25 + 4j as a chart index for j below g_chartCount; sub_21F25 (p217DE) writes the list and ConfirmBuyChart shifts it at 0x20FEE.
+0xB0814,519,65,sizeUnk,int,"0x13940: cmp dword ptr [eax+0xb0855], 5 in RollEventSlot: a kind 6 port whose sizeUnk is 5 is rerolled, any other sizeUnk leaves eventType at 0x63 (no type); sub_3574C (p35046) compares two sizeUnk values in the neighbour test."
+0xB0814,519,69,sizeLevelUnk,int,"Size level of the port, 0 to 9: 0x11F64 compares it with 0 and 0x11FB0 with 9, the store at 0x11F84 lowers it and the store at 0x11FD0 raises it, and it indexes g_sizeScaleUnk. p2055F reads its low byte at 0x210DB."
+0xB0814,519,73,neighbourCandidate0Unk,int,"0x139E7: mov esi, dword ptr [eax+0xb085d] in RollEventSlot: first candidate neighbour of a kind 6 port, -1 for none; it becomes neighbourPort when sub_3574C of the two sizeUnk values returns 1."
+0xB0814,519,77,neighbourCandidate1Unk,int,"0x13A2B: mov edi, dword ptr [eax+0xb0861] in RollEventSlot: second candidate neighbour of a kind 6 port, -1 for none; used when the first candidate fails the sizeUnk test."
+0xB0814,519,81,neighbourCandidate2Unk,int,"0x13A6C: mov ebp, dword ptr [eax+0xb0865] in RollEventSlot: third candidate neighbour of a kind 6 port, -1 for none; used when the first two fail the sizeUnk test."
+0xB0814,519,85,neighbourPort,int,"0x13AD1: mov dword ptr [eax+0xb0869], edx in RollEventSlot: set to the first candidate whose sizeUnk test passes (kind 6 that is not cancelled only, unchanged otherwise); FinishPortEventUnk copies sizeUnk from it."
+0xB0814,519,89,repairQuality,int,"DrawOutfitScreen reads it at 0x40161 to name the port's repair quality (poor to excellent, 0 to 4) and at 0x403A3, 0x403C1, 0x403E7 and 0x4070E to compare it with the section qualities; p32FA2 names this offset maxShipClassUnk."
+0xB0814,519,93,goodStockBase0,int,0x11B0B: fild dword ptr [edx + 0xb0871] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,97,goodStockBase1,int,0x11B51: fild dword ptr [edx + 0xb0875] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,101,goodStockBase2,int,0x11B97: fild dword ptr [edx + 0xb0879] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,105,goodStockBase3,int,0x11BDD: fild dword ptr [edx + 0xb087d] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,109,goodStockBase4,int,0x11C23: fild dword ptr [edx + 0xb0881] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,113,goodStockBase5,int,0x11C69: fild dword ptr [edx + 0xb0885] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,117,goodStockBase6,int,0x11CAF: fild dword ptr [edx + 0xb0889] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,121,goodStockBase7,int,0x11CF5: fild dword ptr [edx + 0xb088d] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,125,goodStockBase8,int,0x11D3B: fild dword ptr [edx + 0xb0891] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,129,goodStockBase9,int,0x11D81: fild dword ptr [edx + 0xb0895] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,133,goodStockBase10,int,0x11DC7: fild dword ptr [edx + 0xb0899] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,137,goodStockBase11,int,0x11E0D: fild dword ptr [edx + 0xb089d] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,141,goodStockBase12,int,0x11E53: fild dword ptr [edx + 0xb08a1] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,145,goodStockBase13,int,0x11E99: fild dword ptr [edx + 0xb08a5] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,149,goodStockBase14,int,0x11EDF: fild dword ptr [edx + 0xb08a9] in ResetPortGoods (sub_11AD1); reads the field
+0xB0814,519,153,goodPriceBase0,int,"0x11B28: mov eax, dword ptr [edx + 0xb08ad] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,157,goodPriceBase1,int,"0x11B6E: mov eax, dword ptr [edx + 0xb08b1] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,161,goodPriceBase2,int,"0x11BB4: mov eax, dword ptr [edx + 0xb08b5] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,165,goodPriceBase3,int,"0x11BFA: mov eax, dword ptr [edx + 0xb08b9] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,169,goodPriceBase4,int,"0x11C40: mov eax, dword ptr [edx + 0xb08bd] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,173,goodPriceBase5,int,"0x11C86: mov eax, dword ptr [edx + 0xb08c1] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,177,goodPriceBase6,int,"0x11CCC: mov eax, dword ptr [edx + 0xb08c5] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,181,goodPriceBase7,int,"0x11D12: mov eax, dword ptr [edx + 0xb08c9] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,185,goodPriceBase8,int,"0x11D58: mov eax, dword ptr [edx + 0xb08cd] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,189,goodPriceBase9,int,"0x11D9E: mov eax, dword ptr [edx + 0xb08d1] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,193,goodPriceBase10,int,"0x11DE4: mov eax, dword ptr [edx + 0xb08d5] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,197,goodPriceBase11,int,"0x11E2A: mov eax, dword ptr [edx + 0xb08d9] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,201,goodPriceBase12,int,"0x11E70: mov eax, dword ptr [edx + 0xb08dd] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,205,goodPriceBase13,int,"0x11EB6: mov eax, dword ptr [edx + 0xb08e1] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,209,goodPriceBase14,int,"0x11EFC: mov eax, dword ptr [edx + 0xb08e5] in ResetPortGoods (sub_11AD1); reads the field"
+0xB0814,519,213,goodSupply0Unk,int,"0x11FF6: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal0Unk."
+0xB0814,519,217,goodSupply1Unk,int,"0x12013: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal1Unk."
+0xB0814,519,221,goodSupply2Unk,int,"0x12030: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal2Unk."
+0xB0814,519,225,goodSupply3Unk,int,"0x1204D: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal3Unk."
+0xB0814,519,229,goodSupply4Unk,int,"0x1206A: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal4Unk."
+0xB0814,519,233,goodSupply5Unk,int,"0x12087: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal5Unk."
+0xB0814,519,237,goodSupply6Unk,int,"0x120A4: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal6Unk."
+0xB0814,519,241,goodSupply7Unk,int,"0x120C1: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal7Unk."
+0xB0814,519,245,goodSupply8Unk,int,"0x120DE: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal8Unk."
+0xB0814,519,249,goodSupply9Unk,int,"0x120FB: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal9Unk."
+0xB0814,519,253,goodSupply10Unk,int,"0x12118: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal10Unk."
+0xB0814,519,257,goodSupply11Unk,int,"0x12135: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal11Unk."
+0xB0814,519,261,goodSupply12Unk,int,"0x12152: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal12Unk."
+0xB0814,519,265,goodSupply13Unk,int,"0x1216F: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal13Unk."
+0xB0814,519,269,goodSupply14Unk,int,"0x1218C: UpdatePortMarkets scales it by the size level ratio, together with the other 29 supply and demand fields of the port. Its total over the ports is g_goodSupplyTotal14Unk."
+0xB0814,519,273,goodDemand0Unk,int,"0x121A9: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 0. Its total over the ports is g_goodDemandTotal0Unk."
+0xB0814,519,277,goodDemand1Unk,int,"0x121C6: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 1. Its total over the ports is g_goodDemandTotal1Unk."
+0xB0814,519,281,goodDemand2Unk,int,"0x121E3: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 2. Its total over the ports is g_goodDemandTotal2Unk."
+0xB0814,519,285,goodDemand3Unk,int,"0x12200: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 3. Its total over the ports is g_goodDemandTotal3Unk."
+0xB0814,519,289,goodDemand4Unk,int,"0x1221D: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 4. Its total over the ports is g_goodDemandTotal4Unk."
+0xB0814,519,293,goodDemand5Unk,int,"0x1223A: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 5. Its total over the ports is g_goodDemandTotal5Unk."
+0xB0814,519,297,goodDemand6Unk,int,"0x12257: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 6. Its total over the ports is g_goodDemandTotal6Unk."
+0xB0814,519,301,goodDemand7Unk,int,"0x12274: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 7. Its total over the ports is g_goodDemandTotal7Unk."
+0xB0814,519,305,goodDemand8Unk,int,"0x12291: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 8. Its total over the ports is g_goodDemandTotal8Unk."
+0xB0814,519,309,goodDemand9Unk,int,"0x122AE: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 9. Its total over the ports is g_goodDemandTotal9Unk."
+0xB0814,519,313,goodDemand10Unk,int,"0x122CB: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 10. Its total over the ports is g_goodDemandTotal10Unk."
+0xB0814,519,317,goodDemand11Unk,int,"0x122E8: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 11. Its total over the ports is g_goodDemandTotal11Unk."
+0xB0814,519,321,goodDemand12Unk,int,"0x12305: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 12. Its total over the ports is g_goodDemandTotal12Unk."
+0xB0814,519,325,goodDemand13Unk,int,"0x12322: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 13. Its total over the ports is g_goodDemandTotal13Unk."
+0xB0814,519,329,goodDemand14Unk,int,"0x1233F: UpdatePortMarkets scales it by the size level ratio, and later multiplies it by the supply total over the demand total of good 14. Its total over the ports is g_goodDemandTotal14Unk."
+0xB0814,519,393,goodStock0,int,"0x11B22: mov dword ptr [edx + 0xb099d], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,397,goodStock1,int,"0x11B68: mov dword ptr [edx + 0xb09a1], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,401,goodStock2,int,"0x11BAE: mov dword ptr [edx + 0xb09a5], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,405,goodStock3,int,"0x11BF4: mov dword ptr [edx + 0xb09a9], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,409,goodStock4,int,"0x11C3A: mov dword ptr [edx + 0xb09ad], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,413,goodStock5,int,"0x11C80: mov dword ptr [edx + 0xb09b1], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,417,goodStock6,int,"0x11CC6: mov dword ptr [edx + 0xb09b5], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,421,goodStock7,int,"0x11D0C: mov dword ptr [edx + 0xb09b9], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,425,goodStock8,int,"0x11D52: mov dword ptr [edx + 0xb09bd], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,429,goodStock9,int,"0x11D98: mov dword ptr [edx + 0xb09c1], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,433,goodStock10,int,"0x11DDE: mov dword ptr [edx + 0xb09c5], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,437,goodStock11,int,"0x11E24: mov dword ptr [edx + 0xb09c9], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,441,goodStock12,int,"0x11E6A: mov dword ptr [edx + 0xb09cd], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,445,goodStock13,int,"0x11EB0: mov dword ptr [edx + 0xb09d1], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,449,goodStock14,int,"0x11EF6: mov dword ptr [edx + 0xb09d5], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,453,goodPrice0,int,"0x11B2E: mov dword ptr [edx + 0xb09d9], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,457,goodPrice1,int,"0x11B74: mov dword ptr [edx + 0xb09dd], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,461,goodPrice2,int,"0x11BBA: mov dword ptr [edx + 0xb09e1], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,465,goodPrice3,int,"0x11C00: mov dword ptr [edx + 0xb09e5], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,469,goodPrice4,int,"0x11C46: mov dword ptr [edx + 0xb09e9], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,473,goodPrice5,int,"0x11C8C: mov dword ptr [edx + 0xb09ed], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,477,goodPrice6,int,"0x11CD2: mov dword ptr [edx + 0xb09f1], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,481,goodPrice7,int,"0x11D18: mov dword ptr [edx + 0xb09f5], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,485,goodPrice8,int,"0x11D5E: mov dword ptr [edx + 0xb09f9], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,489,goodPrice9,int,"0x11DA4: mov dword ptr [edx + 0xb09fd], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,493,goodPrice10,int,"0x11DEA: mov dword ptr [edx + 0xb0a01], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,497,goodPrice11,int,"0x11E30: mov dword ptr [edx + 0xb0a05], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,501,goodPrice12,int,"0x11E76: mov dword ptr [edx + 0xb0a09], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,505,goodPrice13,int,"0x11EBC: mov dword ptr [edx + 0xb0a0d], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,509,goodPrice14,int,"0x11F02: mov dword ptr [edx + 0xb0a11], eax in ResetPortGoods (sub_11AD1); writes the field"
+0xB0814,519,513,valueUnk,int,0x33B29: Zeroed for every port at 0x33B29. No other part reads offset 513: the dword reads at 0xB0A16 and 0xB0A17 (p3AB5A) cover offsets 514 to 517 and 515 to 518. The purpose is not proven.
+0xB0814,519,517,savedSizeLevelUnk,char,"Copy of the low byte of sizeLevelUnk, stored before each step at 0x11F77 and 0x11FC3. p32FA2 writes the same copy at 0x33D9A, as savedSizeUnk (518) is copied at 0x33D8E."
+0xB0814,519,518,savedSizeUnk,char,"0x15173: mov byte ptr [edx + 0xb0a1a], al (the low byte of sizeUnk, saved)."
+0xB85C9,17,0,mapX,int,0x20ED3 (ConfirmBuyChart) reads the int at offset 0 as the sea map row of a port.
+0xB85C9,17,4,mapY,int,0x20EE1 (ConfirmBuyChart) reads the int at offset 4 as the sea map cell of a port.
+0xB85C9,17,8,revealLevelUnk,int,0x20F11 (ConfirmBuyChart) reads the int at offset 8 and compares it with g_chartLevel at 0x20F17.
+0xB85C9,17,12,revealed,int,0x20F20 (ConfirmBuyChart) sets the int at offset 12 to 1 for a port inside the bought chart whose reveal level passes.
+0xB8AD9,1,3,partDamageUnk,char,"Damage of one part, items 0 to 7 in a stride-1 layout: item i is the byte at 0xB8ADC + i, read as the top byte of the dword at 0xB8AD9 + i (0x39687) and compared directly at 0x3967E. DrawPlayerShipStatus draws each nonzero item with GetDamageLevel. The byte array at 0xB8ADC is owned by p4315A, which reads and writes it as bytes."
+0xB8C48,8,0,mapX,int,"Sea-map row (0 to 995) of a route point. SailRoute stores the ship's row in the point at the route index at 0x1B609, reads that point's row as the leg start at 0x1B630, and copies it at 0x1BB22."
+0xB8C48,8,4,mapY,int,"Sea-map cell in the row (0 to 449) of a route point. SailRoute stores the ship's cell at 0x1B619, reads it for the copy at 0x1BB30."
+0xB8C50,8,0,mapX,int,"0x2B9A9 (PlotCourse) writes the int at offset 0 of waypoint i (0xB8C50 + 8*i): record 0 is the ship's position (set by sub_2AE0F), records 1 to 9 are the waypoints, and sub_2AE0F sets records 1 to 11 to -1 when unset."
+0xB8C50,8,4,mapY,int,"0x2B9B2 (PlotCourse) writes the int at offset 4 of waypoint i (0xB8C54 + 8*i), and 0x2B9C2 reads the offset-4 int of waypoint i-1 (0xB8C4C + 8*i) as the start of the leg."
+0xB8D30,5,0,skill,char,0x21233 (DrawHireScreen) reads the byte at offset 0 and compares it with signed jge; GenerateHelmsmen writes it at 0x210FD.
+0xB8D30,5,1,wage,int,"0x212F1 (DrawHireScreen) writes the int at offset 1 as skill / 2 + 50, and ConfirmHireHelmsman reads it as Asking at 0x21468."
+0xB8D71,45,0,slotIdUnk,char,first byte of the 45-byte slot records; ResetVoyageState sets -1 for records 0 to 2.
+0xB8EAE,5,3,ownerUnk,char,"0x219A8 (HireHelmsman) tests the top byte (offset 3) of the dword at offset 0 of each 5-byte slot against -1 for a free slot; p33DAB (0x34BFF) sets slots 0 to 2 to -1 at start, and no other part reads the table."
+0xB8EB1,5,0,codeUnk,char,first byte of the 5-byte records at 0xB8EB1; ResetVoyageState sets -1 for records 0 to 2.
+0xB8ED7,4,3,routePointIndex,char,"0x2AE53 (ResetRoute, p2A09C) stores 1 at byte 3 of the int g_routeStateUnk at 0xB8ED7. SailRoute (p1B10F) reads the dword at 0x1B6FC and uses its top byte as the route point, 0 to 10. SaveGame writes this byte alone (0x626AB) and LoadGame reads it (0x62CE4)."
+0xB955D,52,0,dataOffset,int,"0x61D92 (OpenAnimStream) and 0x61E1B (AdvanceAnimFrame): mov edx, dword ptr [0xb955d] is the file position of the frame's data."
+0xB955D,52,4,dataSize,int,"0x61DAA (OpenAnimStream) and 0x61E33 (AdvanceAnimFrame): mov edx, dword ptr [0xb9561] is the byte count read into the input buffer; this is the variable B9561."
+0xB9E94,36,0,stepDelay,int,"Ticks between fade steps: delayCounter is reloaded from it after each step. Proof: instruction 0x68355: mov    edx,DWORD PTR [edx+0xb9e94]"
+0xB9E94,36,4,dacIndex,int,"DAC index that the fade step selects before it uploads one color; the field is owned by p6AD8F. Proof: instruction 0x6828F: mov    edx,DWORD PTR [eax*4+0xb9e98]"
+0xB9E94,36,12,rgbBase,char *,DefinePaletteEntry stores the RGB table pointer at 0x6C0E8.
+0xB9E94,36,16,dirtyUnk,int,"InstallInterruptHandlers stores 0 in this field of each of the 10 records at 0x6890B (the store address is 0xB9E94 + 16 + 36 * i). Same base, size and name as p6AD8F uses for DefinePaletteEntry."
+0xB9E94,36,20,delayCounter,int,"Ticks left before the next fade step; the step runs when it is 0 and it is reloaded from stepDelay. Proof: instruction 0x6835B: mov    DWORD PTR [eax*4+0xb9ea8],edx"
+0xB9E94,36,24,colorPtrUnk,char *,"Pointer to the 3-byte color that the fade uploads while toggleUnk is nonzero; the field is owned by p6AD8F. Proof: instruction 0x68277: mov    eax,DWORD PTR [eax+0xb9eac]"
+0xB9E94,36,28,altColorPtrUnk,char *,"Pointer to the 3-byte color that the fade uploads while toggleUnk is 0; the field is owned by p6AD8F. Proof: instruction 0x682B0: mov    eax,DWORD PTR [eax+0xb9eb0]"
+0xB9E94,36,32,toggleUnk,int,"Flips between 0 and 1 on each fade step (xor byte, then a dword test) and selects colorPtrUnk or altColorPtrUnk. Proof: instruction 0x6826E: cmp    DWORD PTR [ebx+0xb9eb4],0x0"
+0xB9FFC,36,0,stepDelay,int,"Ticks between palette cycle steps: delayCounter is reloaded from it after each step. Proof: instruction 0x68227: mov    edx,DWORD PTR [edx+0xb9ffc]"
+0xB9FFC,36,4,firstIndex,int,"First DAC index that the cycle uploads. Proof: instruction 0x6814B: mov    eax,DWORD PTR [eax*4+0xba000]"
+0xB9FFC,36,8,lastIndex,int,"Last DAC index that the cycle uploads. Proof: instruction 0x68164: mov    eax,DWORD PTR [eax*4+0xba004]"
+0xB9FFC,36,12,rgbBase,char *,DefinePaletteRange stores the RGB table pointer at 0x6BEFB.
+0xB9FFC,36,16,stateUnk,int,"InstallInterruptHandlers stores 0 in this field of each of the 10 records at 0x68904 (the store address is 0xB9FFC + 16 + 36 * i). Same base, size and name as p6AD8F uses for DefinePaletteRange."
+0xB9FFC,36,20,delayCounter,int,"Ticks left before the next cycle step; the step runs when it is 0 and it is reloaded from stepDelay. Proof: instruction 0x6822D: mov    DWORD PTR [eax*4+0xba010],edx"
+0xB9FFC,36,24,firstColorPtr,char *,"Pointer to the first 3-byte color of the cycle, which the step writes the saved color to. Proof: instruction 0x6808F: mov    eax,DWORD PTR [eax*4+0xba014]"
+0xB9FFC,36,28,lastColorPtr,char *,"Pointer to the last 3-byte color of the cycle, where the shift starts. Proof: instruction 0x68054: mov    eax,DWORD PTR [eax*4+0xba018]"
+0xB9FFC,36,32,shiftCount,int,"Number of entries the cycle step shifts. Proof: instruction 0x680A8: mov    eax,DWORD PTR [eax*4+0xba01c]"
+0xBCB58,512,4,lengthUnk,unsigned char[2],"0x7875C and 0x7876A: when a timbre entry is removed, the big-endian 16-bit value at +4 (bytes 4 and 5) is reduced by 2 (0x78759 to 0x78778); the full length is read from the source chunk at 0x785DB, so this looks inconsistent."
+0xBCB58,512,8,timbreCount,unsigned short,0x78751 reads the count word at +8 and 0x7875F stores count - 1 after a timbre entry is removed.
+0xBCB62,2,0,patch,unsigned char,0x786FC reads the entry word at edi + 0xA (edi = 0xBCB58 + 2 * index); 0x78704 takes its low byte as the patch.
+0xBCB62,2,1,bank,unsigned char,"0x78711 shifts the entry word right by 8: the high byte is the bank, passed to the timbre callback as its second argument."

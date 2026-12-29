@@ -1,0 +1,111 @@
+# Plunder strand: the STRAND box of the plunder's cargo page (RunPlunderScreen 0x58C37 -> ChooseStrandedPassengers
+# 0x58703, which draws DrawStrandChoices 0x584E6). It starts as tests/replays/boarding-won.txt: the intro, the first
+# port, the sea combat, and the AUTO boarding that is won at once, up to the cargo page at 155.2 s.
+# Then four STRAND rounds, with passengers set by timed set lines (the passenger records at 0x9AEDC, 20 bytes each):
+#  - round 1: two passengers (count 2), kind 0 is marked and leaves (honour -6), kind 1 stays;
+#  - round 2: the kind 1 passenger is marked and leaves (honour -2);
+#  - round 3: two passengers, kinds 3 and 4, both marked: only kind 3 leaves (encounter -6), and kind 4 moves into the
+#    removed slot, which the loop does not check, so it stays aboard;
+#  - round 4: the kind 4 passenger is marked and leaves (encounter -12).
+# Then ACCEPT and the end of the autocombat, as in boarding-won.txt.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++3000 shot sea_start
++27200 click 160 38
++30000 click 160 38
++30000 shot t145
++4000 click 160 38      # DONE of the gunports warning: the sea combat starts
++1000 shot combat_start
+# The set lines and the click on AUTO share one time, in this order (as in boarding-won.txt).
++500 shot before_sets
++0 set g_playerScaledSailSpeedUnk int 0x41A00000   # player's sail speed 20.0
++0 set g_player.apprenticeCount int 20
++0 set g_player.soldierCount int 40
++0 set g_player.sailorCount int 40
++0 set g_player.smallArms int 40
++0 set g_player.morale int 100
++0 set g_player.crewHealth int 100
++0 set 0xAFEDF int 0xC1200000        # enemy ship slots 0 to 2: sail speed -10.0
++0 set 0xB00B4 int 0xC1200000
++0 set 0xB0289 int 0xC1200000
++0 set 0xAFE62 int -550              # enemy ship slots 0 to 2: health -550
++0 set 0xB0037 int -550
++0 set 0xB020C int -550
++0 click 210 194               # AUTO: the boarding is won at once
++2000 shot auto_1              # the plunder: "After scouring the ship..." with DONE
++1000 click 160 38             # DONE of that message: the cargo page
++2000 shot cargo              # the cargo page: STRAND (176, 187), ACCEPT (223, 184), CANCEL
+# Round 1: two passengers. Record 0 (0x9AEDC): destination port 1, pay 150, good 14 (Tobacco), 20 tons, kind 0.
+# Record 1 (at 0x9AEF0, 20 bytes on): port 2, pay 80, good 13 (Opium), 10 tons, kind 1.
+# The good is the byte at offset 9, the tons the int at offset 10, the kind the byte at offset 18 of a record.
++0 set 0xB8B37 char 2         # g_player.passengerCount: 2
++0 set 0x9AEDC int 1
++0 set 0x9AEE0 int 150
++0 set 0x9AEE5 char 14
++0 set 0x9AEE6 int 20
++0 set 0x9AEEE char 0
++0 set 0x9AEF0 int 2
++0 set 0x9AEF4 int 80
++0 set 0x9AEF9 char 13
++0 set 0x9AEFA int 10
++0 set 0x9AF02 char 1
++0 click 176 187              # STRAND: ChooseStrandedPassengers
++3000 shot strand_1           # "Strand which passengers?": two rows, both unmarked
++1000 click 82 38             # marker of row 0 on
++2000 shot strand_1_marked
++1000 click 160 177           # DONE: row 0 (kind 0) leaves
++3000 shot strand_1_done      # the cargo page, one passenger left
+# Round 2: the STRAND box again, one passenger (kind 1, now in row 0).
++1000 click 176 187
++3000 shot strand_2
++1000 click 82 38
++2000 shot strand_2_marked
++1000 click 160 177          # DONE: kind 1 leaves
++3000 shot strand_2_done     # no passenger left
+# Round 3: two passengers again. Record 0: port 1, pay 200, Tobacco, 20 tons, kind 3 (prisoner).
+# Record 1: port 2, pay 90, good 1 (Grain), 15 tons, kind 4 (chest). Both marked, then DONE.
++1000 set 0xB8B37 char 2
++0 set 0x9AEDC int 1
++0 set 0x9AEE0 int 200
++0 set 0x9AEE5 char 14
++0 set 0x9AEE6 int 20
++0 set 0x9AEEE char 3
++0 set 0x9AEF0 int 2
++0 set 0x9AEF4 int 90
++0 set 0x9AEF9 char 1
++0 set 0x9AEFA int 15
++0 set 0x9AF02 char 4
++0 click 176 187
++3000 shot strand_3           # two rows, both unmarked
++1000 click 82 38             # row 0 marked (kind 3)
++1000 click 82 86             # row 1 marked (kind 4)
++2000 shot strand_3_marked
++1000 click 160 177           # DONE: only row 0 leaves; the kind 4 one is not checked
++3000 shot strand_3_done      # the cargo page, one passenger left
+# Round 4: the STRAND box again, one passenger (kind 4, now in row 0).
++1000 click 176 187
++3000 shot strand_4
++1000 click 82 38
++2000 shot strand_4_marked
++1000 click 160 177          # DONE: kind 4 leaves (encounter score -12)
++3000 shot strand_4_done     # no passenger left
+# The end of the plunder, as in boarding-won.txt.
++1000 click 223 184          # ACCEPT: take the gold and the goods
++3000 shot after_plunder
++3000 click 214 75           # DONE of "Autocombat completed."
++3000 shot sea_after
++100 end

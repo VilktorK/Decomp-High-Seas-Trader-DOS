@@ -1,0 +1,57 @@
+# Boarding won: a new English captain, the first port, leave port without a helmsman (the sail stays down), the sea.
+# The gunports warning comes at about 145 s, and DONE at 149 s starts the sea combat with an engaged enemy ship.
+# Then the AUTO button (210, 194) runs RunAutoCombat. Set lines first, all at the time of the AUTO click:
+#  - the player's sail speed (g_playerScaledSailSpeedUnk) 20.0, so the player is faster than the enemy: CanPlayerBoardShip
+#    and ShipWinsSpeedRoll then let the player board (RunAutoCombat, the `local_40 * 2 < local_64` branch);
+#  - the player's crew (apprentices, soldiers, sailors, small arms) and morale and health 100, so the boarding party
+#    passes CanPlayerBoardShip's strength test for the ship's class;
+#  - the enemy's sail speed -10.0 (the roll then never favours the enemy) and its health -550, which makes its boarding
+#    strength (health + 550) / 600 times morale and crew zero, so ResolveBoardingRound returns the player's win at once.
+# The enemy's crew is NOT set: a crew under half its class's need strikes its colors in the sea tick (a surrender, which
+# is a win but not a boarding). See boarding-won.md.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++3000 shot sea_start
++27200 click 160 38
++30000 click 160 38
++30000 shot t145
++4000 click 160 38      # DONE of the gunports warning: the sea combat starts
++1000 shot combat_start
+# The set lines and the click on AUTO share one time, in this order.
++500 shot before_sets
++0 set g_playerScaledSailSpeedUnk int 0x41A00000   # player's sail speed 20.0
++0 set g_player.apprenticeCount int 20
++0 set g_player.soldierCount int 40
++0 set g_player.sailorCount int 40
++0 set g_player.smallArms int 40
++0 set g_player.morale int 100
++0 set g_player.crewHealth int 100
++0 set 0xAFEDF int 0xC1200000        # enemy ship slots 0 to 2: sail speed -10.0
++0 set 0xB00B4 int 0xC1200000
++0 set 0xB0289 int 0xC1200000
++0 set 0xAFE62 int -550              # enemy ship slots 0 to 2: health -550 (the factor (health + 550) / 600 is zero)
++0 set 0xB0037 int -550
++0 set 0xB020C int -550
++0 click 210 194               # AUTO (the move, then the press)
++2000 shot auto_1              # the plunder: "After scouring the ship..." with DONE
++1000 click 160 38             # DONE of that message: the cargo page
++2000 shot cargo
++1000 click 223 184            # ACCEPT: take the gold and the goods
++3000 shot after_plunder
++3000 click 214 75             # DONE of "Autocombat completed."
++3000 shot sea_after
++100 end

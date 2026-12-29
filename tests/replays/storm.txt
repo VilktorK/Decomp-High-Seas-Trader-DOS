@@ -1,0 +1,31 @@
+# The storm: a new game as an English captain, the first port, then leave port with the sail down. On the first sea
+# frame a storm sighting is reported ("Captain, there's a storm sighted to the southwest"); the sea turns to the storm
+# palette, the captain reports "we've lost control of the ship!", and when DONE is clicked the storm ends (the calm
+# palette returns) and the lost-control branch of UpdateStorm blows the ship off course (the pictures do not show its new place).
+# The set line: g_closeEncounterUnk (0x971F4) is 1, so UpdateSeaFrame places a storm centre within 3 cells of the
+# ship and UpdateStorm starts the storm at once. Nothing on the port screen clears this byte.
+set 0x971F4 char 1
+# The lines up to the port menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
+# Leave Port: the menu reads the checkbox column (x 103 to 117), not the text.
++100 click 110 63
++6000 shot leaving
+# YES: leave without a helmsman. The sail stays down, so the ship keeps its place.
++100 click 120 48
++700 shot sighting      # the storm sighting message, the sea of the first frames
++500 shot prompt       # "Captain, we've lost control of the ship! We'll be blown off course!" waits for DONE
++1000 click 160 38      # DONE (the box is x 136 to 184, y 30 to 46): the storm ends and the ship is blown off course
++3000 shot blown        # the calm sea again, the ship off course
++100 end

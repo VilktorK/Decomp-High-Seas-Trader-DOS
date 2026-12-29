@@ -1,0 +1,72 @@
+# The storm attack: a new English captain, the first port, leave port without a helmsman (the sail stays down), the
+# cabin and its charts, a course of two waypoints from cell (509, 134) (the sailing route, open sea), then FIRST MATE.
+# FIRST MATE starts the route at once (RunVoyage calls SailRoute from the click, not from the cabin door), and the
+# first tick of the leg calls RollStormAttack. So the storm state is set on the course screen, with the ship still on
+# (509, 134) and before FIRST MATE: the encounter at the player's cell (g_encounter.x 509, g_encounter.y 134, so the
+# distance term of RollStormAttack is 0), g_encounter.active, g_stormActive, and the roll count g_stormRollCountUnk at 351.
+# The first tick rolls and resets the count; the sails and the crew morale take their damage; RandomBelow(100) is compared
+# with 45 (no helmsman, so the skill term is 0). An attack sets the voyage event 5 (0x97338 = 5, 0x97339 = 1).
+# See storm-attack.md.
+#
+# The start is copied from start.txt, and the course and charts lines from sailing.txt. (The hailing position (110, 220)
+# is outside the charts: the uncharted-waters event 0x6a stops the leg there, so it is not used.)
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
+
+# --- Leave Port without a helmsman: the sail stays down, so the ship keeps its place until the course ---
++3000 click 110 63      # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++3000 shot sea
++100 set 0x97398 char 3 # no hostile ship spawns while the counter says three ships are active
+
+# --- The cabin and its charts (no voyage frame runs in the cabin or the charts) ---
++1000 click 210 194     # CABIN
++4000 shot cabin
++1000 click 25 180      # the charts: BrowseCharts
++5000 shot charts
+
+# --- The ship is set on cell (509, 134), open sea west of Liverpool, as in sailing.txt ---
++1000 set 0x97366 int 32608          # g_playerX: cell 509, centre (1/64 cell)
++100 set 0x9736E int 8347648         # g_playerFineX = g_playerX << 8
++100 set 0x9736A int 8608            # g_playerY: cell 134, centre
++100 set 0x97372 int 2203648         # g_playerFineY = g_playerY << 8
++1000 click 242 184     # COURSE: PlotCourse
++4000 shot course
+
+# --- Two waypoints: the chart is centred on the ship (509, 134) at (98, 83), so cell = (411 + x, 51 + y) ---
++1000 click 94 81       # waypoint 1: cell (505, 132), open sea (0)
++1000 click 96 80       # waypoint 2: cell (507, 131), shallows (250)
++2000 shot waypoints
+
+# --- The storm state, set on the course screen while the ship is still on (509, 134). No voyage frame runs here, and
+#     FIRST MATE starts the leg at once, so these lines must come before it. ---
++100 set 0x97412 int 0           # g_stormTickUnk, UpdateStorm's own counter: zero, so its lost-control roll is 351 ticks away
++0 set 0xB8EC1 int 509           # g_encounter.x: the player's cell X, so the distance term of RollStormAttack is 0
++0 set 0xB8EC5 int 134           # g_encounter.y: the player's cell Y
++0 set 0xB8EC0 char 1            # g_encounter.active: SailRoute calls RollStormAttack on each tick
++0 set 0x97377 char 1            # g_stormActive: the storm palette and the storm damage
++0 set 0x97416 int 351           # g_stormRollCountUnk: the first tick rolls and resets the count
+
+# --- FIRST MATE: the leg runs from the click. Its first tick is the roll; the storm sea and any event message follow ---
++100 click 258 104     # FIRST MATE: the ship sails the course; its first tick is the roll
++3000 shot first_mate   # the storm sea
++3000 shot after_roll   # "we've lost control of the ship!" with DONE, if the roll attacked
++1000 click 160 38      # DONE of "we've lost control" (box x 136 to 184, y 30 to 46)
++2000 click 160 38      # DONE again, if the box is still up
++3000 shot after_lost   # the sea after DONE: the calm palette returns when the storm ends
++1000 click 160 28      # DONE of an event message (box x 136 to 184, y 20 to 36), if one waits
++1000 click 224 27      # DONE of the rations message, if one waits
++3000 shot after_3
++100 end

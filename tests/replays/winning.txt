@@ -1,0 +1,74 @@
+# The winning ending: captain Boost (the cheat name) at the home port, Liverpool. Boost, pressed as r in the
+# cabin of the port, sets the four ratings to 100, the estate to 3 and the art to 6. Each visit to the home port
+# (RunPortScreen) then grants the next title through TryGrantNextTitle: Peddler to Journeyman to Tradesman to Merchant
+# to Master merchant, and the fifth grant is the retirement ending (ShowEndingAndQuit), which quits to DOS.
+# Each title clears the ratings, so each cycle presses r again. The cycle: port menu, Go to Cabin, r, the left door of
+# the cabin (back to the port, which runs the title check), DONE on the title.
+# The lines up to the port are tests/replays/start.txt with the name Boost.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Boost        # the captain's name is the cheat name
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
+# Cycle 1: the first visit has rank 0 and no ratings, so nothing is granted; Boost, then a new visit grants rank 1.
++100 click 160 100     # the port menu
++6000 shot menu1
++100 click 108 83      # Go to Cabin (the checkbox column, the row under Leave Port)
++6000 shot cabin1
++100 key r             # Boost: ratings 100, estate 3, art 6
++1500 shot boosted1
++100 click 20 80       # the left door: back to the port; the visit runs TryGrantNextTitle
++12000 shot title1      # Journeyman, the title of rank 1 with DONE at 136 20
++100 click 160 28      # DONE
++6000 shot port1
+# Cycle 2: rank 2, Tradesman
++100 click 160 100
++6000 shot menu2
++100 click 108 83
++6000 shot cabin2
++100 key r
++1500 shot boosted2
++100 click 20 80
++12000 shot title2
++100 click 160 28
++6000 shot port2
+# Cycle 3: rank 3, Merchant
++100 click 160 100
++6000 shot menu3
++100 click 108 83
++6000 shot cabin3
++100 key r
++1500 shot boosted3
++100 click 20 80
++12000 shot title3
++100 click 160 28
++6000 shot port3
+# Cycle 4: rank 4, Master merchant
++100 click 160 100
++6000 shot menu4
++100 click 108 83
++6000 shot cabin4
++100 key r
++1500 shot boosted4
++100 click 20 80
++12000 shot title4
++100 click 160 28
++6000 shot port4
+# Cycle 5: rank 5, the retirement ending: the estate, win.xmi, THE END (136 60) quits to DOS
++100 click 160 100
++6000 shot menu5
++100 click 108 83
++6000 shot cabin5
++100 key r
++1500 shot boosted5
++100 click 20 80
++15000 shot ending    # the estate text and the win picture, with THE END
++100 click 160 68     # THE END: QuitToDos, the game exits with 0
++6000 shot after_end  # not reached when the game exits
++100 end

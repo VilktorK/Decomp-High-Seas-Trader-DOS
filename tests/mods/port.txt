@@ -1,0 +1,16 @@
+# For tools/play.py: from the intro to the first port, with pauses that suit a real clock. The intro takes a different time on
+# each start, and a key ends one part of it. A key that is too many does nothing in the start menu.
+8000 key space
++3000 key space
++3000 key space
++3000 key space
++6000 click 222 83      # Start a New Game
++5000 type Drake
++1500 key enter
++4000 click 240 89      # English
++4000 type Hind         # the ship's name
++1500 key enter
++8000 key space
++3000 move 240 89       # the harbour: no door, whose name would show
++1000 shot port
++100 end

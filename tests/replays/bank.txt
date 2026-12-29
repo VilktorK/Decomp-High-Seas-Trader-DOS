@@ -1,0 +1,70 @@
+# The bank of Liverpool: enter it from the port, try to withdraw from an empty account (refused), cycle UNIT, deposit
+# and withdraw, hold the deposit box (it repeats while held), try a deposit and a withdrawal that the gold or the
+# account does not cover (refused), cycle UNIT past 100000 back to 1, leave with DONE, and enter the bank again.
+# The lines up to the port are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+# Bank boxes: UNIT (x 91 to 153, y 124 to 138) cycles 1, 10, 100, 1000, 10000, 100000; deposit (x 123 to 137, y 97 to
+# 111) moves UNIT from gold to the account; withdraw (x 139 to 153, y 97 to 111) moves it back; DONE (x 155 to 201,
+# y 124 to 138) leaves. A refused move changes nothing. One unit is a tap (move, down, up 50 ms); a click holds 200 ms.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # the checkbox of Return to Port: back to the port, the hover label reads Enter Bank
++3000 shot back
++1500 click 100 120     # Enter Bank
++4000 shot bank         # Bank of <nation>, interest rate, balance 0, Gold 5000, UNIT 1
++1500 click 146 104     # withdraw 1 from an empty account: refused, nothing changes
++1500 shot withdraw_refused1
++1500 click 120 131     # UNIT 1 -> 10
++1500 click 120 131     # UNIT 10 -> 100
++1500 shot unit100
++1500 click 146 104     # withdraw 100 from an empty account: refused
++1500 shot withdraw_refused100
++1500 move 130 104      # tap: deposit 100 (Gold 4900, balance 100)
++100 down
++50 up
++1500 shot deposit100
++1500 move 130 104      # hold the deposit box for 300 ms: a held deposit repeats, one unit of 100 per pass
++100 down
++300 up
++1500 shot held_deposit
++1500 click 120 131     # UNIT 100 -> 1000
++1500 click 120 131     # UNIT 1000 -> 10000
++1500 shot unit10000
++1500 click 130 104     # deposit 10000 with less gold than that: refused
++1500 shot deposit_refused
++1500 click 146 104     # withdraw 10000 with less in the account than that: refused
++1500 shot withdraw_refused10000
++1500 click 120 131     # UNIT 10000 -> 100000
++1500 shot unit100000
++1500 click 120 131     # UNIT 100000 -> 1: the cycle wraps
++1500 shot unit_wrap
++1500 click 120 131     # UNIT 1 -> 10
++1500 click 120 131     # UNIT 10 -> 100
++1500 move 146 104      # tap: withdraw 100 (the account goes down by 100, Gold up by 100)
++100 down
++50 up
++1500 shot withdrawn100
++1500 move 146 104    # tap: withdraw 100 again, the account goes from 200 to 100
++100 down
++50 up
++1500 move 146 104    # tap: withdraw 100 when the account holds exactly 100: allowed, the account goes to 0
++100 down
++50 up
++1500 shot withdrawn_all  # balance 0, Gold-5000: a withdrawal equal to the balance is allowed
++1500 click 178 131    # DONE: leave the bank, back to the port
++4000 shot left
++1500 click 100 120     # Enter Bank again: UNIT starts at 1, the account keeps its balance
++4000 shot bank_again
++1500 click 178 131     # DONE
++4000 shot left_again
++100 end

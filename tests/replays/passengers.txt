@@ -1,0 +1,47 @@
+# The tavern of Liverpool: a passenger is approached and talks; NO leaves the passenger in the tavern, then YES takes
+# the passenger aboard. The Records book then shows the passenger manifest.
+# The lines up to the menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # Return to Port
++3000 shot back
++1500 click 40 80       # Tavern
++6000 shot tavern       # the passenger on the left: the hover label reads Approach passenger
++1500 click 40 80       # Approach passenger: a cargo offer, 20 tons of Tobacco for 150 gold to Marseilles
++6000 shot talk
++1500 click 236 113     # NO: the passenger stays in the tavern
++6000 shot declined
++1500 click 40 80       # Approach passenger again: the same talk
++6000 shot talk_again
++1500 click 86 113      # YES: the passenger is taken aboard
++6000 shot aboard
++1500 move 40 80        # the place of the passenger, now empty: no label
++3000 shot gone
++1500 click 177 80     # Leave Tavern (the passenger area is lower): back to the port
++6000 shot left_tavern
++1500 click 160 100    # the port menu
++6000 shot port_menu
++1500 click 110 82     # Go to Cabin
++6000 shot cabin
++1500 click 120 84     # the cabin's logs
++3000 shot logs
++1500 click 104 98     # Records Log: page 1, the ledger
++6000 shot records1
++1500 click 208 192    # NEXT: the cargo manifest
++3000 shot records2
++1500 click 208 192    # NEXT: the passenger manifest, with the passenger aboard
++6000 shot manifest
++1500 click 160 192    # DONE
++3000 shot records_done
++100 end

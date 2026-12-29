@@ -1,0 +1,108 @@
+# Supplies: the port's SUPPLIES screen, reached from the dock (Dock, then OUTFIT). The RATIONS page: Water, Meat, Fruit
+# and Rum bought and sold by 500 units (a sale is refused while the ship has less than 500). The MATERIALS page:
+# Sailcloth, Planks and Small arms by 10 units. The BUY box opens the ammunition page: Round, Chain and Grape by 50.
+# Then one buy button is held, so the requests repeat until the hold is full; DONE leaves and OUTFIT opens the screen
+# again to show that the counts were kept.
+# The lines up to the port are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100
++6000 shot menu
++100 click 108 101      # the checkbox of Return to Port: back to the port
++3000 shot back
++1500 click 240 105     # Dock: the Which dock? menu
++4000 shot dock
++1500 click 216 65      # OUTFIT: the SUPPLIES screen, the RATIONS page
++6000 shot supplies
+
+# --- RATIONS: a tap is one 500-unit request (the button repeats while held, so a tap is move, down, up 50 ms apart) ---
++1500 move 129 94      # tap: sell 500 Water (the ship has 200: refused)
++100 down
++50 up
++1500 shot water_refused
++1500 move 145 94      # tap: buy 500 Water
++100 down
++50 up
++1500 shot water_bought
++1500 move 145 125     # tap: buy 500 Meat
++100 down
++50 up
++1500 move 145 156     # tap: buy 500 Fruit
++100 down
++50 up
++1500 move 145 184     # tap: buy 500 Rum
++100 down
++50 up
++1500 shot rations_bought
++1500 move 129 184     # tap: sell 500 Rum (the ship has 700 now)
++100 down
++50 up
++1500 shot rum_sold
+
+# --- MATERIALS: a tap is one 10-unit request ---
++1500 click 269 187    # MATERIALS
++3000 shot materials
++1500 move 145 94      # tap: buy 10 Sailcloth
++100 down
++50 up
++1500 move 145 125     # tap: buy 10 Planks
++100 down
++50 up
++1500 move 145 156     # tap: buy 10 Small arms
++100 down
++50 up
++1500 shot materials_bought
++1500 move 129 156     # tap: sell 10 Small arms
++100 down
++50 up
++1500 shot materials_sold
+
+# --- BUY: the ammunition page. A tap is one 50-unit lot; the sell arrow is x 279, the buy arrow x 295 ---
++1500 click 137 184    # BUY: the ammunition page
++3000 shot ammo
++1500 move 295 83      # tap: buy 50 Round shot
++100 down
++50 up
++1500 move 295 109     # tap: buy 50 Chain shot
++100 down
++50 up
++1500 move 295 135     # tap: buy 50 Grape shot
++100 down
++50 up
++1500 shot ammo_bought
++1500 move 279 83      # tap: sell 50 Round shot
++100 down
++50 up
++1500 shot ammo_sold
++1500 click 240 154    # DONE: back to the MATERIALS page
++4000 shot materials_again
++1500 click 213 187    # RATIONS
++3000 shot rations_again
+
+# --- The hold: the Water buy is held for 40 s; each pass buys 500 units and one ton, until the hold or the gold is full ---
++1500 move 145 94
++100 down
++15000 shot hold_15s    # 15 s into the hold
++15000 shot hold_30s    # 30 s into the hold
++10000 up
++1500 shot hold_full
+
+# --- DONE (x 132 to 162, y 61 to 75) leaves: the counts go back to the ship, the gold change goes to the ledger ---
++1500 click 147 68
++4000 shot left
++1500 click 216 65     # OUTFIT again: the SUPPLIES screen shows the counts that were kept
++6000 shot supplies_kept
++1500 click 147 68     # DONE
++4000 shot left_again
++1500 click 267 65    # DONE of the Which dock? menu: back to the port
++4000 shot port_again
++100 end

@@ -1,0 +1,7 @@
+area,version,flags
+game,watcom95b,-5r -zp1 -j
+library,watcom95b,-5r -zp1 -j
+miles,watcom100,-4r -s -zp4
+m7430F,watcom100,-4r -s -oaxt -oe -zp4
+m762A0,watcom100,-4r -s -oaxt -oe -zp4
+u4DE34,watcom95b,-5r -zp1 -j

@@ -1,0 +1,135 @@
+# The telescope: a click on the sea view shows the hit object's picture, name, nation and size. The sea view is scrolled
+# 90 degrees with a click at (175, 194).
+# 1. Glasgow (far, a Neutral town): view 1, column 8 of the sea band. Held, the telescope shows Glasgow.
+# 2. Liverpool (the home port, near): view 2, column 152. The telescope shows Liverpool with "Enter port?" and YES and NO;
+#    NO keeps the ship at sea.
+# 3. A ship (the ship telescope, out of combat, 13 to 14 cells away): the player is moved to open sea (set lines), the
+#    view heading is set so that the click column is the ship's ray, and slot 0 holds a merchant on that ray. The sets
+#    all have one time, so no tick of the sea runs between them, and shipType is written last (see the ship part).
+# The lines up to the port menu are tests/replays/start.txt: intro, a new game as an English captain, the first port.
+# Ships are not hit in the port runs: no ship came into the sea view (the sea view draws ships within 8 cells only).
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++6000 shot sea          # the sea view, facing the first course (view 0)
+
+# --- Glasgow: scroll once to view 1, then hold the mouse on column 8 of the sea band (y 60) ---
++300 click 175 194      # scroll right 90 degrees
++1500 shot view1
++1500 move 8 60
++100 down               # the button held: the telescope of Glasgow
++1500 shot glasgow_held
++100 up                 # released: the picture stays until the sea is drawn again
++1500 shot glasgow_released
+# A press at a column with no port (24) clears the button flag that the sea click leaves set, so that the next scroll works
++300 move 24 60
++50 down
++100 up
++1000 shot glasgow_cleared
+
+# --- Liverpool: scroll once more to view 2, then hold the mouse on column 152 ---
++300 click 175 194      # scroll right 90 degrees
++1500 shot view2
++1500 move 152 60
++100 down               # the telescope of Liverpool with the Enter port prompt
++1500 shot liverpool_held
++100 up                 # the prompt stays until YES or NO
++1500 shot liverpool_prompt
++1500 click 191 14      # NO (x 180 to 202, y 5 to 27): stay at sea
++3000 shot after_no
+
+# --- The ship: the player's cell is moved to open sea (cell 110, 220, uncharted: it shows a warning with DONE),
+# and the view heading is set so that the click column 160 (+7) reads the ray at angle 224: 167 + 57 = 224 (the
+# sea is clear for 18 cells along the angles 1860 to 508). Slot 0 of the ship table (0xAFD1C, 469 bytes) holds a merchant
+# (shipType 2) on that ray, 896 steps out (the cell 120, 229, entered at step 867): MoveShip writes the sea-map marker
+# 100 there, and the ray of HandleSeaViewClick stops on it. The ship's heading is the ray's angle, with no turn
+# (heading equals target heading), its target is a far cell on the ray (so UpdatePassingShip keeps it and
+# does not pick another), and no combat slot (byte 421 is 0xFF), so it does not sail at the player.
+# ONE TIME: every set below is at +0, so the game runs no tick between them. The first version set shipType 50 ms
+# before the position (steps of 10 ms), and the ship was lost: MoveShip never ran (see telescope.md). Writing shipType
+# last is what matters; the one time is the safe form. ---
++100 set g_playerX int 0x1B80          # 110 cells * 64
++0 set g_playerY int 0x3700           # 220 cells * 64
++0 set g_playerFineX int 0x1B8000     # g_playerX << 8
++0 set g_playerFineY int 0x370000     # g_playerY << 8
++0 set g_viewHeading int 57           # the click at x 160 reads 160 + 7 + 57 = 224
++0 set 0xAFD1E char 2                 # heading sector of 224
++0 set 0xAFD1F int 224                # headingFine
++0 set 0xAFD23 int 224                # targetHeading: equal to headingFine, so MoveShip does not turn it
++0 set 0xAFD2B int 7701               # worldRow (coarse, 64 per cell)
++0 set 0xAFD2F int 14678              # worldCol (coarse)
++0 set 0xAFD33 int 1971584            # worldRowFine (coarse << 8, the position the ray steps on)
++0 set 0xAFD37 int 3757696            # worldColFine
++0 set 0xAFD4B int 120                # mapX: the sea-map row
++0 set 0xAFD4F int 229                # mapY: the sea-map column
++0 set 0xAFD53 char 0                 # useAltSpeedUnk: not engaged
++0 set 0xAFD54 int 1103101952         # hullUnk: 24.0 as a float (bits 0x41C00000)
++0 set 0xAFD58 int 24                 # hullMaxUnk
++0 set 0xAFD5C int 133                # targetMapX: a far cell on the ray
++0 set 0xAFD60 int 240                # targetMapY
++0 set 0xAFD64 char 0                 # isStationaryUnk: not withdrawing
++0 set 0xAFD66 char 3                 # nation 3
++0 set 0xAFE6D char 1                 # sailSpeedUnk: slow, so the ship moves about 2 steps every 9 ticks
++0 set 0xAFE6E char 1                 # altSailSpeedUnk
++0 set 0xAFE6C char 1                 # baseSailSpeedUnk: the move countdown (MoveShip, 0x4FF60)
++0 set 0xAFE71 char 0                 # stateUnk
++0 set 0xAFE72 char 0                 # stateTimer
++0 set 0xAFE73 char 0                 # stateDelayUnk
++0 set 0xAFE76 int 0                  # savedSeaCellUnk: the cell under the ship before it was marked
++0 set 0xAFE7E int -1                 # slotUnk: no combat slot (-1 marks an empty slot)
++0 set 0xAFE82 int -1
++0 set 0xAFEB0 int 0                  # gold
++0 set 0xAFEC0 char 0                 # sightingPendingUnk: no sighting question (within 12 cells)
++0 set 0xAFEC1 char -1                # combatSlotUnk: 0xFF, so UpdatePassingShip does not steer at the player
++0 set 0xAFEC2 char 0                 # isPirate
++0 set g_activeShipCount char 1       # one active ship
++0 set 0xAFD1C char 2                 # shipType 2 (merchant): the slot is in use, written last
+
++1500 shot ship_set                    # the message: "do you know where you're going" (uncharted waters), DONE
+# The message waits for its DONE button (x 137 to 182, y 41 to 54, WaitForDoneButton(136, 40)): the pointer inside
+# it ends the wait. A click before the button appears is lost, so DONE is clicked twice (y 47 is outside the sea band,
+# so the second click does nothing at sea)
++6000 click 160 47                     # DONE
++6000 click 160 47
++1000 shot ship_done                   # the sea view: the ship is 14 cells out, so it is not drawn
+# The ship's column, tried first without the press that clears the button flag
++300 move 160 65
++100 down
++1500 shot ship_try1
++100 up
++1500 shot ship_try1_released
+# A press at column 24 clears the button flag left by the port telescope, the prompt and the message
++300 move 24 60
++50 down
++100 up
++1000 shot ship_cleared
+# The ship's column: the held telescope with the ship's picture, the nation and the class
++300 move 160 65
++100 down
++1500 shot ship_held
++100 up
++1500 shot ship_released
++300 move 24 60
++50 down
++100 up
++1000 shot ship_cleared2
+# Again, a few seconds later: the ship has moved on along the same ray, and the telescope still shows it
++300 move 160 65
++100 down
++3000 shot ship_held2
++100 up
++1500 shot ship_released2
++100 end

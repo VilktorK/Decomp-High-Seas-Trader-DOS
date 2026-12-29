@@ -1,0 +1,69 @@
+# Boarding lost: the enemy boards the player, and the player surrenders ("You have been boarded! All is lost!").
+# A new English captain sails from Liverpool without a helmsman and the sail goes up (as in losing.txt). At 60 s, timed
+# set lines put the boarding conditions in place (see boarding-lost.md): the player's three ammunition stocks are 0
+# (IsPlayerOutgunnedUnk), and the player and hostile ship slot 0 are on sea cell (507, 146), the ship engaged in state 1
+# with its crew and ammunition set. Then UpdateShipCombatState makes it state 2 and UpdateEngagedShip boards it.
+# The boarding panel comes up at about 60.3 s. SURRENDER at 61.5 s is before the 3000th pass of the boarding loop,
+# when the rounds would resolve on their own. The savings of a new game are 0, so the loss ends in the bankruptcy
+# ending, as in losing.txt.
+15000 key space
++3000 click 222 83      # Start a New Game
++4000 type Drake
++1000 key enter
++3000 shot name
++100 click 240 89       # English
++3000 type Hind         # the ship's name
++1000 key enter
++6000 shot port
++100 key space
++6000 shot moved
++100 click 160 100      # the port menu
++6000 shot menu
++100 click 110 63       # Leave Port
++6000 shot leaving
++100 click 120 48       # YES: leave without a helmsman
++500 click 177 157      # the sail goes up (the wind gauge)
++3000 shot sail_up
++2000 set g_player.roundAmmo int 0          # the player's guns are empty: IsPlayerOutgunnedUnk returns 1
++0 set g_player.chainAmmo int 0
++0 set g_player.grapeAmmo int 0
++0 set g_playerX int 0x7EC0          # the player at sea cell (507, 146): open sea in original/MAP.DAT
++0 set g_playerY int 0x2480
++0 set g_playerFineX int 0x7EC000    # the same position in the fine units (x << 8)
++0 set g_playerFineY int 0x248000
++0 set 0xAFEF1 char 255              # ship slots 1 and 2 empty (shipType 0xFF); slot 0 is the hostile ship
++0 set 0xB00C6 char 255
++0 set 0xAFD1C char 0                # slot 0: an active ship (shipType 0)
++0 set 0xAFD1F int 0                 # headingFine
++0 set 0xAFD23 int 0                 # targetHeading
++0 set 0xAFD2B int 0x7EC0            # worldRow: the player's cell
++0 set 0xAFD2F int 0x2480            # worldCol
++0 set 0xAFD33 int 0x7EC000          # worldRowFine (worldRow << 8)
++0 set 0xAFD37 int 0x248000          # worldColFine
++0 set 0xAFD4B int 507               # mapX
++0 set 0xAFD4F int 146               # mapY
++0 set 0xAFD53 char 1                # engaged: TickHostileShip runs UpdateEngagedShip for it
++0 set 0xAFD64 char 1                # state 1; UpdateShipCombatState makes it 2 (the player is outgunned)
++0 set 0xAFDC7 int 0                 # condition sums low (UpdateEngagedShip returns above 296)
++0 set 0xAFDCB int 0
++0 set 0xAFDCF int 0
++0 set 0xAFDEB char 1                # battery 0 manned (the ship is not disabled)
++0 set 0xAFE49 int 10                # apprentices
++0 set 0xAFE4D int 40                # soldiers
++0 set 0xAFE51 int 40                # sailors (the crew is enough: it does not strike its colors)
++0 set 0xAFE94 int 40                # round shot: the ship has ammunition (not disabled)
++0 set 0xAFEA9 int 40                # small arms (boarding panel)
++0 set 0xAFE62 int 60                # health (boarding panel)
++0 set 0xAFE66 int 60                # morale (boarding panel)
++0 set 0xAFEC0 char 0                # no sighting question
++0 set 0xAFEDB int -1                # boarding progress unset
++0 set 0xAFEE5 int 0                 # contact count
++0 set 0xAFEED int 750               # engage ticks (0x2EE)
++0 set 0x9ACC1 char 20               # threat rating of slot 0 (under 51: not disabled)
++600 shot panel                      # the boarding panel: surrender, pause, auto
++900 click 160 130                   # SURRENDER (x 129 to 191, y 122 to 144), before the boarding rounds
++1000 shot boarded                   # "You have been boarded! All is lost!" with DONE
++2000 click 133 58                   # DONE (box x 110 to 157, y 50 to 65)
++1500 shot bankrupt                  # "Without enough savings to fund a ship..." (ReplaceLostShip, no bank money)
++3000 shot later                     # the same picture: THE END waits for a click
++100 end

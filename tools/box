@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run a command in the project's container, in the project folder, with its Python environment.
+#   tools/box python3 tools/match.py src/game/trade.c
+# HST_BOX names another container that has the packages of setup-distrobox.sh.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+exec distrobox enter "${HST_BOX:-high-seas-trader}" -- bash -c '
+    cd "$1" && shift
+    export PATH="$PWD/.venv/bin:$PATH"
+    exec "$@"' _ "$here" "$@"
