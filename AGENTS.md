@@ -24,6 +24,18 @@ Windows and Mac. `docs/accuracy.md` tells what is proven, and how.
 - Exit code 4 means such a fault. Then do no more graphics work until a reboot.
 - `tools/replay.py` and `tools/check.sh` open no window.
 
+## Version
+
+- The modern game is **Version 1.0**. The number stands in `project()` of `CMakeLists.txt`. The bar on F1, `hst --version`, the
+  properties of `hst.exe`, the names of the downloads and the tag (`v1.0`) take it from there.
+- **To release a version,** write the new number into `CMakeLists.txt`, `README.md` and the line above, and push to `main`.
+  `.github/workflows/release.yml` builds the game after each push that changes it, and publishes a version that has no release yet.
+  It stops when the three files do not agree.
+- The second number goes up for new features and fixes (1.1), the first when saved games or settings of the last version no longer
+  work, or for a very large change (2.0). A published version never changes: a fix gets a new number.
+- The original has a version of its own, CD-ROM 1.00, and `main` in `src/game` prints "Version 1.0" as `HST.EXE` does. That text
+  belongs to the original and never changes with ours.
+
 ## Target
 
 `original/HST.EXE`, 890071 bytes, SHA-256 `e8228aff47436fc841c0818e0644cdd71df2d0e68587e1a40320f0163d1b7308`.

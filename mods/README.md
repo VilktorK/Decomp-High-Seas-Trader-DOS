@@ -6,7 +6,7 @@ The mods change what you see and hear, never how the game plays. They are part o
 ## The bar
 
 **F1** shows and hides a bar at the top of the window. The game goes on while it is open. A click on the bar does not reach the
-game.
+game. The version of the game stands at its right end.
 
 **Window** (`display/`)
 

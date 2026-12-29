@@ -68,6 +68,7 @@ target_include_directories(hst_mods PRIVATE . "${CMAKE_CURRENT_BINARY_DIR}" "${P
     "${PROJECT_SOURCE_DIR}/src/platform" "${PROJECT_SOURCE_DIR}/src" "${imgui}" "${imgui}/backends"
     "${PROJECT_SOURCE_DIR}/third_party/tinysoundfont")
 target_compile_definitions(hst_mods PRIVATE HST_MODS)
+set_property(SOURCE core/core.cpp PROPERTY COMPILE_DEFINITIONS "HST_VERSION=\"${PROJECT_VERSION}\"")
 target_link_libraries(hst_mods PRIVATE ${HST_SDL_LIBRARY})
 target_compile_definitions(hst PRIVATE HST_MODS)
 target_link_libraries(hst PRIVATE hst_mods)

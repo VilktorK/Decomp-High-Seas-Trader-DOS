@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find what the source rules forbid (CLAUDE.md, docs/source.md).
+"""Find what the source rules forbid (AGENTS.md, docs/source.md).
 
     tools/box python3 tools/lint_source.py src/game/parts/p31CCE.c
 """

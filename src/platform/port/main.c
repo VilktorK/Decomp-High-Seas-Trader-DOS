@@ -1,10 +1,13 @@
 /* The entry of the standalone game: the platform, then the game's own main.
  *
  *     hst [--game FOLDER] [--settings FILE] [options of the original]
+ *     hst --version
  *
  * Without --game, PlatformFindGame looks for the files of the original. --settings names the settings file of the mods.
+ * --version prints the version of this project. The "Version 1.0" that the game prints when it starts is that of the original.
  * The headless build also takes --replay FILE, --out FOLDER, --state N and --sound.
  */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -87,6 +90,10 @@ int main(int argc, char **argv)
             i++;                                /* PlatformStart reads these */
         else if (strcmp(argv[i], "--sound") == 0)
             continue;
+        else if (strcmp(argv[i], "--version") == 0) {
+            puts("Decomp-High-Seas-Trader-DOS " HST_VERSION);
+            return 0;
+        }
         else if (count < ARGUMENTS - 1)
             game[count++] = argv[i];
     }

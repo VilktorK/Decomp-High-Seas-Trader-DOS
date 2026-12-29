@@ -1,1 +1,25 @@
+/* The manifest of hst.exe, and what Windows shows in its properties. CMakeLists.txt gives the two numbers of the version. */
+#define STRING(x) #x
+#define VERSION(major, minor) STRING(major.minor)
+
 1 24 "windows.manifest"
+
+1 VERSIONINFO
+FILEVERSION HST_VERSION_MAJOR, HST_VERSION_MINOR
+PRODUCTVERSION HST_VERSION_MAJOR, HST_VERSION_MINOR
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "High Seas Trader"
+            VALUE "FileVersion", VERSION(HST_VERSION_MAJOR, HST_VERSION_MINOR)
+            VALUE "ProductName", "Decomp-High-Seas-Trader-DOS"
+            VALUE "ProductVersion", VERSION(HST_VERSION_MAJOR, HST_VERSION_MINOR)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

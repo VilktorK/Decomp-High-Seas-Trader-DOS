@@ -1,6 +1,8 @@
 # Decomp-High-Seas-Trader-DOS
 A byte-accurate decompilation of the classic DOS game High Seas Trader (1995), plus a native port for modern systems with quality-of-life improvements.
 
+This is **Version 1.0**. [Download](#download) it for Linux and Windows.
+
 The full C source was written from the program file `HST.EXE`. It goes through two separate builds:
 
 | Build | Command | Sources | Result |
@@ -18,7 +20,7 @@ installed. If you have the disks or the CD, install the game first, for example 
 | Play the modern game | The folder of your installed game | On its first start the game asks for the folder, checks it and remembers it. It reads the original files as they are: nothing is converted or copied, and it does not need `HST.EXE`. Saved games go into the same folder, as in DOS |
 | Build the DOS game | The same files, copied into `original/`, and your own Watcom compilers | The tools check that your `HST.EXE` is the version that this source gives |
 
-This was made from the CD-ROM version 1.00. Other versions are untested.
+The original behind this project is the CD-ROM version 1.00 of the game. Other versions of the original are untested.
 
 ## Download
 
@@ -27,11 +29,11 @@ Unpack it and start `hst`. On its first start, drop the folder of your installed
 
 | System | File | On the first start |
 |---|---|---|
-| Linux, 64-bit x86 | `high-seas-trader-linux.zip` | It needs a system with glibc 2.38 (2023) or newer |
-| Windows 10 or newer | `high-seas-trader-windows.zip` | Windows warns about an unknown publisher: "More info", then "Run anyway" |
+| Linux, 64-bit x86 | `high-seas-trader-<version>-linux.zip` | It needs a system with glibc 2.38 (2023) or newer |
+| Windows 10 or newer | `high-seas-trader-<version>-windows.zip` | Windows warns about an unknown publisher: "More info", then "Run anyway" |
 
-GitHub builds a new release after each change of the modern game on `main` (`.github/workflows/release.yml`). There is no download for
-Mac, because nobody has tested that build. The preset `macos` below is there for you to build it yourself.
+Your version stands at the right end of the bar on F1, and `hst --version` prints it. There is no download for Mac, because nobody
+has tested that build. The preset `macos` below is there for you to build it yourself.
 
 ## Build the modern game
 

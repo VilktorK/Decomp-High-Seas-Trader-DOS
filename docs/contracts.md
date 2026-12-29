@@ -35,6 +35,7 @@ The sources themselves have an `#ifdef __WATCOMC__` only where the original's by
 
 - Watcom compiles with `-5r -zp1 -j` (game and library areas). The portable build is C99 with `-ffp-contract=off`. GCC on x86 adds `-mfpmath=387 -fexcess-precision=standard`, Clang adds `-ffp-eval-method=double`. On x86 `main.c` loads Watcom's x87 control word (`0x127F`, 53-bit). Both then compute `float` expressions in `double`, as Watcom's code does. GCC cannot do that on other processors, so the configure stops there and asks for Clang. Other compilers stop the configure.
 - SDL2 is the system package if CMake finds it. Otherwise CMake fetches `release-2.32.10` and links it statically (`HST_HEADLESS=ON` builds without SDL).
+- `project()` in `CMakeLists.txt` has the version of the modern game. `main.c` prints it (`hst --version`), `mods/core` shows it in the bar, and `windows.rc` writes it into `hst.exe`. `AGENTS.md` tells how to release a new one.
 - `CMakePresets.json` names the builds: `linux`, `windows`, `macos` and `plain` (no mods), all with `Release`.
 - `third_party/imgui` is Dear ImGui 1.92.5 at commit `6d910d5487d11ca567b61c7824b0c78c569d62f0`, unmodified, with its MIT `LICENSE.txt`: the library itself, and its backends for SDL2 and `SDL_Renderer`. The fonts in `mods/*/fonts` come from `github.com/google/fonts` with their `OFL.txt`.
 - `third_party/nuked-opl3` is Nuked-OPL3 at commit `267ec689abd2792469698a85bec1ebb4d57254ce`, unmodified, with its LGPL 2.1 `LICENSE`.

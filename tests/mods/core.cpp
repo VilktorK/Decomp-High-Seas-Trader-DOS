@@ -3,7 +3,7 @@
 /* SOURCES: third_party/imgui/imgui_widgets.cpp third_party/imgui/backends/imgui_impl_sdl2.cpp */
 /* SOURCES: third_party/imgui/backends/imgui_impl_sdlrenderer2.cpp */
 /* LIBS: sdl2 */
-/* FLAGS: -DHST_MODS -Imods -Isrc/platform/sdl -Ithird_party/imgui -Ithird_party/imgui/backends -Ibuild/tests/mods/core */
+/* FLAGS: -DHST_MODS -DHST_VERSION="0.0" -Imods -Isrc/platform/sdl -Ithird_party/imgui -Ithird_party/imgui/backends -Ibuild/tests/mods/core */
 /* The events of mods/core: the answers on the screen that asks for the game's folder, and a file that is dropped later. */
 #include <stdio.h>
 #include <string.h>

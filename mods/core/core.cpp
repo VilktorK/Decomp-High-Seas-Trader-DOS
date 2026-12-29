@@ -107,7 +107,7 @@ void EndDrawing(void)
 
 static void DrawBar(void)
 {
-    static const char hint[] = "F1 closes this bar";
+    static const char hint[] = "Version " HST_VERSION " \xC2\xB7 F1 closes this bar";
 
     if (!ImGui::BeginMainMenuBar()) {
         return;
@@ -118,7 +118,9 @@ static void DrawBar(void)
             ImGui::EndMenu();
         }
     }
-    ImGui::SetCursorPosX(ImGui::GetWindowWidth() - ImGui::CalcTextSize(hint).x - ImGui::GetStyle().ItemSpacing.x);
+    /* In a small window the end of the hint is cut off, not the menus. */
+    ImGui::SetCursorPosX(SDL_max(ImGui::GetCursorPosX(),
+                                 ImGui::GetWindowWidth() - ImGui::CalcTextSize(hint).x - ImGui::GetStyle().ItemSpacing.x));
     ImGui::TextDisabled("%s", hint);
     ImGui::EndMainMenuBar();
 }

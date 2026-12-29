@@ -1,7 +1,8 @@
 # Portable build of High Seas Trader. The DOS build is made with Watcom 9.5b (see tools/), not here.
 # CMakePresets.json names the systems: cmake --preset linux, then cmake --build --preset linux.
 cmake_minimum_required(VERSION 3.21)
-project(HighSeasTrader C)
+# The version of the modern game. The programs, the files of a release and its tag take it from here (AGENTS.md, "Version").
+project(HighSeasTrader VERSION 1.0 LANGUAGES C)
 
 option(HST_HEADLESS "Build without a window or sound device (src/platform/headless instead of src/platform/sdl)" OFF)
 set(HST_ALL_MODS "display;text;audio")
@@ -87,6 +88,7 @@ add_executable(hst ${HST_SOURCES})
 target_include_directories(hst PRIVATE src src/include src/platform third_party/nuked-opl3)
 # char is signed on every processor; ARM compilers make it unsigned by default.
 target_compile_options(hst PRIVATE ${HST_FP_OPTIONS} -fsigned-char)
+set_property(SOURCE src/platform/port/main.c PROPERTY COMPILE_DEFINITIONS "HST_VERSION=\"${PROJECT_VERSION}\"")
 
 # The game, library and Miles sources are the ones the DOS build compiles. compat.h gives them the Watcom keywords,
 # calls and structure packing; char is signed in the game and unsigned in the Miles library, as in the DOS build;
@@ -123,6 +125,8 @@ if(NOT HST_HEADLESS)
     target_link_libraries(hst PRIVATE ${HST_SDL_LIBRARY})
     if(WIN32)
         target_sources(hst PRIVATE src/platform/sdl/windows.rc)
+        set_property(SOURCE src/platform/sdl/windows.rc PROPERTY COMPILE_DEFINITIONS
+            HST_VERSION_MAJOR=${PROJECT_VERSION_MAJOR} HST_VERSION_MINOR=${PROJECT_VERSION_MINOR})
     endif()
 endif()
 if(HST_MODS)

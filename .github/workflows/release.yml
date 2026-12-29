@@ -1,11 +1,12 @@
-# After each push to main that changes the modern game, builds it for Linux and Windows, and publishes both as a new release,
-# "Build 1", "Build 2" and so on. When one of them does not build, there is no release.
+# Builds the modern game for Linux and Windows after each push to main that changes it. When the version in CMakeLists.txt has no
+# release yet, both become that release. When one of them does not build, there is none. AGENTS.md tells how to release a version.
 name: Release
 
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/release.yml, CMakeLists.txt, CMakePresets.json, LICENSE, "mods/**", "src/**", "third_party/**"]
+    paths: [.github/workflows/release.yml, AGENTS.md, CMakeLists.txt, CMakePresets.json, LICENSE, README.md, "mods/**", "src/**",
+            "third_party/**"]
 
 # One run at a time, so that the newest release is that of the newest push.
 concurrency: release
@@ -18,6 +19,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+      - name: Read the version, which the documents must name too
+        run: |
+          version=$(sed -nE 's/^project\(.* VERSION ([0-9]+\.[0-9]+) .*/\1/p' CMakeLists.txt)
+          for file in README.md AGENTS.md; do
+            grep -qF "**Version $version**" $file || { echo "::error::$file does not say **Version $version**, as CMakeLists.txt does."; exit 1; }
+          done
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Install what the builds need
         # The first is for Windows. SDL loads the libraries of the others when the game starts, and works without the ones that a
         # system lacks.
@@ -36,17 +44,23 @@ jobs:
       - name: Pack each with the licenses of its parts
         run: |
           for preset in linux windows; do
-            mkdir high-seas-trader-$preset
-            cp build/modern/$preset/hst* LICENSE high-seas-trader-$preset
-            cp --parents third_party/*/LICENSE* mods/*/fonts/OFL.txt high-seas-trader-$preset
+            folder=high-seas-trader-$VERSION-$preset
+            mkdir $folder
+            cp build/modern/$preset/hst* LICENSE $folder
+            cp --parents third_party/*/LICENSE* mods/*/fonts/OFL.txt $folder
           done
-          cp /usr/share/doc/mingw-w64-x86-64-dev/copyright high-seas-trader-windows/third_party/mingw-w64-LICENSE
-          zip -r high-seas-trader-linux.zip high-seas-trader-linux
-          zip -r high-seas-trader-windows.zip high-seas-trader-windows
-      - name: Publish
+          cp /usr/share/doc/mingw-w64-x86-64-dev/copyright high-seas-trader-$VERSION-windows/third_party/mingw-w64-LICENSE
+          for folder in high-seas-trader-$VERSION-*; do
+            zip -r $folder.zip $folder
+          done
+      - name: Publish a new version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create build-${{ github.run_number }} high-seas-trader-*.zip \
-            --target ${{ github.sha }} --title "Build ${{ github.run_number }}" --generate-notes \
+          if gh release view v$VERSION > /dev/null 2>&1; then
+            echo "::notice::Version $VERSION has its release already, and it stays as it is. Raise the version to publish a new one."
+            exit 0
+          fi
+          gh release create v$VERSION high-seas-trader-$VERSION-*.zip \
+            --target ${{ github.sha }} --title "Version $VERSION" --generate-notes \
             --notes "You need your own copy of High Seas Trader. The [README](https://github.com/${{ github.repository }}#download) tells how to start the game."

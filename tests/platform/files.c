@@ -123,8 +123,8 @@ static void TestOriginal(const char *original)
         CheckSameAsOriginal(original, "ANIMS/WIN.FUZ", animations[i]);
     CheckSameAsOriginal(original, "DRIVERS/ADLIB.MDI", "drivers\\adlib.mdi");
 
-    CheckRefused("..\\CLAUDE.md", "rb", EACCES, "a name that leaves the game folder is refused");
-    CheckRefused("PICS\\..\\..\\CLAUDE.md", "rb", EACCES, "\"..\" above the game folder is refused");
+    CheckRefused("..\\AGENTS.md", "rb", EACCES, "a name that leaves the game folder is refused");
+    CheckRefused("PICS\\..\\..\\AGENTS.md", "rb", EACCES, "\"..\" above the game folder is refused");
     CheckRefused("..", "rb", EACCES, "\"..\" alone is refused");
     CheckRefused("PICS", "rb", EISDIR, "a folder does not open as a file");
     CheckRefused("PICS\\", "rb", EISDIR, "a folder with a separator does not open");
