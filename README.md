@@ -20,7 +20,20 @@ installed. If you have the disks or the CD, install the game first, for example 
 
 This was made from the CD-ROM version 1.00. Other versions are untested.
 
-## Modern game
+## Download
+
+The [newest release](https://github.com/VilktorK/Decomp-High-Seas-Trader-DOS/releases/latest) has the modern game for Linux and Windows.
+Unpack it and start `hst`. On its first start, drop the folder of your installed game on the window, or enter its path.
+
+| System | File | On the first start |
+|---|---|---|
+| Linux, 64-bit x86 | `high-seas-trader-linux.zip` | It needs a system with glibc 2.38 (2023) or newer |
+| Windows 10 or newer | `high-seas-trader-windows.zip` | Windows warns about an unknown publisher: "More info", then "Run anyway" |
+
+GitHub builds a new release after each change of the modern game on `main` (`.github/workflows/release.yml`). There is no download for
+Mac, because nobody has tested that build. The preset `macos` below is there for you to build it yourself.
+
+## Build the modern game
 
 On Linux you need Git, CMake 3.21 or newer, Ninja, a C and C++ compiler, and SDL2. On Ubuntu:
 

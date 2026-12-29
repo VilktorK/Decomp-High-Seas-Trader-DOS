@@ -1,0 +1,52 @@
+# After each push to main that changes the modern game, builds it for Linux and Windows, and publishes both as a new release,
+# "Build 1", "Build 2" and so on. When one of them does not build, there is no release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release.yml, CMakeLists.txt, CMakePresets.json, LICENSE, "mods/**", "src/**", "third_party/**"]
+
+# One run at a time, so that the newest release is that of the newest push.
+concurrency: release
+
+jobs:
+  release:
+    # A newer system here would shut out players with an older one: the Linux program needs glibc 2.38.
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install what the builds need
+        # The first is for Windows. SDL loads the libraries of the others when the game starts, and works without the ones that a
+        # system lacks.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -q -y g++-mingw-w64-x86-64 \
+            libasound2-dev libdbus-1-dev libdecor-0-dev libegl-dev libgl-dev libpipewire-0.3-dev libpulse-dev libudev-dev \
+            libwayland-dev libx11-dev libxcursor-dev libxext-dev libxfixes-dev libxi-dev libxkbcommon-dev libxrandr-dev libxss-dev
+      - name: Build
+        # With an SDL of its own, so that players need to install nothing.
+        run: |
+          for preset in linux windows; do
+            cmake --preset $preset -DCMAKE_DISABLE_FIND_PACKAGE_SDL2=ON
+            cmake --build --preset $preset
+          done
+      - name: Pack each with the licenses of its parts
+        run: |
+          for preset in linux windows; do
+            mkdir high-seas-trader-$preset
+            cp build/modern/$preset/hst* LICENSE high-seas-trader-$preset
+            cp --parents third_party/*/LICENSE* mods/*/fonts/OFL.txt high-seas-trader-$preset
+          done
+          cp /usr/share/doc/mingw-w64-x86-64-dev/copyright high-seas-trader-windows/third_party/mingw-w64-LICENSE
+          zip -r high-seas-trader-linux.zip high-seas-trader-linux
+          zip -r high-seas-trader-windows.zip high-seas-trader-windows
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create build-${{ github.run_number }} high-seas-trader-*.zip \
+            --target ${{ github.sha }} --title "Build ${{ github.run_number }}" --generate-notes \
+            --notes "You need your own copy of High Seas Trader. The [README](https://github.com/${{ github.repository }}#download) tells how to start the game."
